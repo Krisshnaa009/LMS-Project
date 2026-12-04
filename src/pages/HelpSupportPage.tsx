@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MaterialIcon } from '../components/MediaElements';
+import { AutoResizeTextarea, MaterialIcon } from '../components/MediaElements';
 import { useLMS } from '../context/LMSContext';
 
 const FAQS = [
@@ -83,9 +83,9 @@ export const HelpSupportPage: React.FC = () => {
   return (
     <div className="max-w-[1440px] w-full mx-auto px-space-lg py-space-xl flex flex-col gap-space-xl">
       {/* Header & Search Hero */}
-      <section className="relative overflow-hidden rounded-xl bg-bg-surface p-space-xl shadow-lg">
-        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-primary-container/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-tertiary-container/10 blur-3xl pointer-events-none" />
+      <section className="relative overflow-hidden rounded-xl bg-bg-surface border border-border-subtle p-space-xl shadow-sm">
+        <div className="hidden dark:block absolute -top-24 -right-24 w-72 h-72 rounded-full bg-primary-container/10 blur-3xl pointer-events-none" />
+        <div className="hidden dark:block absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-tertiary-container/10 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
           <div className="flex flex-col gap-space-sm max-w-2xl">
@@ -177,7 +177,7 @@ export const HelpSupportPage: React.FC = () => {
             <article
               key={g.title}
               onClick={() => navigate(g.route)}
-              className="group bg-bg-surface hover:bg-bg-elevated rounded-xl p-space-lg shadow-md transition-all duration-200 flex flex-col justify-between gap-space-lg cursor-pointer"
+              className="group bg-bg-surface border border-border-subtle hover:bg-bg-elevated rounded-xl p-space-lg shadow-sm transition-all duration-200 flex flex-col justify-between gap-space-lg cursor-pointer"
             >
               <div className="flex flex-col gap-space-md">
                 <div className="flex items-center justify-between">
@@ -236,7 +236,7 @@ export const HelpSupportPage: React.FC = () => {
                 return (
                   <div
                     key={faq.q}
-                    className="bg-bg-surface rounded-xl shadow-sm overflow-hidden transition-colors"
+                    className="bg-bg-surface border border-border-subtle rounded-xl shadow-sm overflow-hidden transition-colors"
                   >
                     <button
                       type="button"
@@ -276,7 +276,7 @@ export const HelpSupportPage: React.FC = () => {
               <span className="font-label-meta text-label-meta text-text-muted">Global &amp; Player</span>
             </div>
 
-            <div className="bg-bg-surface rounded-xl shadow-md overflow-hidden">
+            <div className="bg-bg-surface border border-border-subtle rounded-xl shadow-sm overflow-hidden">
               <div className="grid grid-cols-12 px-space-lg py-space-sm bg-bg-elevated">
                 <span className="col-span-4 font-label-caps text-label-caps text-text-muted uppercase">
                   Shortcut
@@ -292,8 +292,8 @@ export const HelpSupportPage: React.FC = () => {
                 {filteredShortcuts.map((s, idx) => (
                   <div
                     key={s.action}
-                    className={`grid grid-cols-12 items-center px-space-lg py-space-md hover:bg-bg-elevated/60 transition-colors ${
-                      idx % 2 === 1 ? 'bg-surface-container-lowest/40' : ''
+                    className={`grid grid-cols-12 items-center px-space-lg py-space-md hover:bg-bg-hover/50 transition-colors border-t border-border-subtle ${
+                      idx % 2 === 1 ? 'bg-bg-surface dark:bg-[#1F1F1F]' : 'bg-bg-surface'
                     }`}
                   >
                     <div className="col-span-4 flex items-center gap-1.5">
@@ -334,7 +334,7 @@ export const HelpSupportPage: React.FC = () => {
             </h2>
           </div>
 
-          <div className="bg-bg-surface rounded-xl p-space-lg shadow-lg flex flex-col gap-space-lg">
+          <div className="bg-bg-surface border border-border-subtle rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg">
             <div className="flex items-start gap-space-md p-space-md rounded-xl bg-bg-elevated">
               <MaterialIcon name="support_agent" className="text-secondary text-[22px] mt-0.5" />
               <div className="flex flex-col gap-0.5">
@@ -382,13 +382,14 @@ export const HelpSupportPage: React.FC = () => {
 
               <div className="flex flex-col gap-space-xs">
                 <label className="font-label-meta text-label-meta text-text-secondary">Message</label>
-                <textarea
+                <AutoResizeTextarea
                   required
-                  rows={5}
+                  minRows={5}
+                  maxHeight={420}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Describe what happened, steps to reproduce, or your feature idea..."
-                  className="w-full p-space-md bg-bg-sidebar rounded-lg text-text-primary font-body-compact text-body-compact placeholder:text-text-muted focus:outline-none focus:bg-bg-app transition-colors resize-none"
+                  className="text-sm"
                 />
               </div>
 
@@ -401,7 +402,7 @@ export const HelpSupportPage: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full h-11 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-title-card text-body-compact shadow-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-space-sm cursor-pointer"
+                className="w-full h-11 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-white font-title-card text-body-compact shadow-sm hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-space-sm cursor-pointer"
               >
                 <MaterialIcon name="send" className="text-[18px]" />
                 <span>Send Message</span>

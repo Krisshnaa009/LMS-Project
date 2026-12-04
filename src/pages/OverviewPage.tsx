@@ -1,697 +1,841 @@
-import React from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MaterialIcon, SafeImage } from '../components/MediaElements';
 import { useLMS } from '../context/LMSContext';
-import { DASHBOARD_HERO_THUMB } from '../data/lmsData';
+import { USER_AVATAR_URL } from '../data/lmsData';
 
-const WEEKLY_BARS = [
-  { day: 'MON', minutes: 36, pct: 48 },
-  { day: 'TUE', minutes: 50, pct: 65 },
-  { day: 'WED', minutes: 42, pct: 55 },
-  { day: 'THU', minutes: 75, pct: 100, peak: true },
-  { day: 'FRI (TODAY)', minutes: 45, pct: 60, today: true },
-  { day: 'SAT', minutes: 0, pct: 10, dim: true },
-  { day: 'SUN', minutes: 0, pct: 10, dim: true },
+interface SubjectTab {
+  id: string;
+  label: string;
+  live?: boolean;
+}
+
+const SUBJECT_TABS: SubjectTab[] = [
+  { id: 'all', label: 'All' },
+  { id: 'frontend', label: 'Frontend & React' },
+  { id: 'fullstack', label: 'Full-Stack JS', live: true },
+  { id: 'backend', label: 'Backend & APIs' },
+  { id: 'typescript', label: 'TypeScript' },
+  { id: 'system', label: 'System Design' },
 ];
 
-const DASHBOARD_RECOMMENDED = [
+interface RecommendedCourseCard {
+  id: string;
+  subject: string;
+  title: string;
+  instructorName: string;
+  instructorAvatar: string;
+  hoursTaken: number;
+  totalHours: number;
+  live?: boolean;
+}
+
+const RECOMMENDED_COURSES: RecommendedCourseCard[] = [
   {
-    id: 'dash-rec-1',
-    badge: "EDITOR'S CHOICE",
-    badgeCls: 'bg-status-warning/90 text-on-primary',
-    episodes: '18 Episodes • 14.2h',
-    author: 'Traversy Media',
-    qs: '94/100 QS',
-    title: 'Node.js & Express API Backend Architecture',
-    reason: 'Directly unlocks Full Stack Stage 3 backend prerequisites.',
-    level: 'Intermediate Level',
-    thumb:
+    id: 'rec-course-1',
+    subject: 'fullstack',
+    title: 'Complete React JS Mastery',
+    instructorName: 'Academind',
+    instructorAvatar:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuCSNmMeW-2k4k6XRqrD98zlRBIHQwtmeyFeaoM_aqRdT554cjC7gjb1hhvakvWLa26xq7BZXnAGRFerP3n6gsKXmU8RJ6HD-r_LIdA5dpgUEe0nysxVcqa7DxCmy4a2fFBu4caYjjGmtqZAhml0P4Tt4Wc-mAT4ifQnjCxbcr5DPPN1pJiUyXW27XITLTB2rOexTmZwUdJEK_5Fyk2gqanizleDRydgNLNOVRC7LMU',
+    hoursTaken: 8,
+    totalHours: 32,
+    live: true,
   },
   {
-    id: 'dash-rec-2',
-    badge: 'TOP RATED',
-    badgeCls: 'bg-tertiary-container/90 text-on-tertiary-container',
-    episodes: '24 Episodes • 9.8h',
-    author: 'Matt Pocock',
-    qs: '91/100 QS',
-    title: 'TypeScript Deep Dive for React Engineers',
-    reason: 'Industry standard for modern enterprise frontend.',
-    level: 'Best for Intermediate',
-    thumb:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCsrArtUXV8nlb63BVM3JfR6-X12EzrqPTg_hZ00yC0uSVQ0gbYMAlAduYyUrouWeaFK_GSSSHTDGxEo4lrjX_yb3ecOMD_P1Ic3V36ErExnKQy2sNP7I_WFVy2Bt7I0LIhgtnomQRChb1qM9JcgIToYlieND4t-6mQRuswRQaktuwvnaMYhMLxJe9cdEJldj797kYYXRB-RLsSd1snGnujmi9-8AuxVOhqoKlmqCc',
-  },
-  {
-    id: 'dash-rec-3',
-    badge: 'PROJECT BASED',
-    badgeCls: 'bg-secondary-container/90 text-on-secondary-container',
-    episodes: '12 Episodes • 6.5h',
-    author: 'Kevin Powell',
-    qs: '89/100 QS',
-    title: 'Tailwind CSS Pro Layouts & Animations',
-    reason: 'Recommended because you completed CSS Fundamentals.',
-    level: 'Practical Projects',
-    thumb:
+    id: 'rec-course-2',
+    subject: 'frontend',
+    title: 'Tailwind CSS Pro Layouts',
+    instructorName: 'Kevin Powell',
+    instructorAvatar:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuActMiWLSo97S-mwon4iNOPK2HnTaAR3-J0KnFLN2YJh9hQYoSlGsEkcs5G1eeg_7mYMMpVeZ-Jp5hlqXd2XYvixjeJNl5Z4faCHJYUV992Q92siW1cD8ZV7GfDhaHmucFio1tjRMhk_5TB_LNDixarmfhctPHLkoMNRlkRnDnLDHx_CQqBiFozW8qol94Hh4kYG_KV0qrHyI6qVl2k14hZK8LNMDK7R-oXk2lJHMs',
+    hoursTaken: 8,
+    totalHours: 32,
+  },
+  {
+    id: 'rec-course-3',
+    subject: 'typescript',
+    title: 'TypeScript Deep Dive',
+    instructorName: 'Matt Pocock',
+    instructorAvatar:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuCsrArtUXV8nlb63BVM3JfR6-X12EzrqPTg_hZ00yC0uSVQ0gbYMAlAduYyUrouWeaFK_GSSSHTDGxEo4lrjX_yb3ecOMD_P1Ic3V36ErExnKQy2sNP7I_WFVy2Bt7I0LIhgtnomQRChb1qM9JcgIToYlieND4t-6mQRuswRQaktuwvnaMYhMLxJe9cdEJldj797kYYXRB-RLsSd1snGnujmi9-8AuxVOhqoKlmqCc',
+    hoursTaken: 6,
+    totalHours: 24,
+  },
+  {
+    id: 'rec-course-4',
+    subject: 'backend',
+    title: 'Node.js & Express API',
+    instructorName: 'Traversy Media',
+    instructorAvatar:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuBHQdbslIQIjAf8sqrn-BNVoDd0oHJd54V1VBfymt2CGf_lkn-0vyAvJN0DyizkadEFx7ws3Y--L0p1UiTCRGRbHTJyI_MtRwygS4VkbK_W-P3A_rh847CTdlsYy7X_wkgeG8B9jahHFEfpnFgCCKczD_vv2_u9W8Qs42_0gOpC5GJMHFj6t-U4GkGjvgeJBlz4-gcSDH98tpNfifoH-2WnYKW5xaiYoEKOk1m77zs',
+    hoursTaken: 3,
+    totalHours: 22,
+  },
+  {
+    id: 'rec-course-5',
+    subject: 'system',
+    title: 'Distributed System Design',
+    instructorName: 'ByteByteGo',
+    instructorAvatar: USER_AVATAR_URL,
+    hoursTaken: 5,
+    totalHours: 18,
   },
 ];
+
+interface ClassItem {
+  id: string;
+  subject: string;
+  title: string;
+  duration: string;
+  lessons: number;
+  assignments: number;
+  students: number;
+  status: 'live' | 'upcoming';
+  iconBg: string;
+  iconColor: string;
+  icon: string;
+}
+
+const YOUR_CLASSES: ClassItem[] = [
+  {
+    id: 'cls-1',
+    subject: 'fullstack',
+    title: 'React Hooks & State Architecture',
+    duration: '50 Minute',
+    lessons: 21,
+    assignments: 5,
+    students: 34,
+    status: 'live',
+    iconBg: 'bg-[#ECFDF5] dark:bg-[#262626]',
+    iconColor: 'text-[#16A34A] dark:text-[#4ADE80]',
+    icon: 'hub',
+  },
+  {
+    id: 'cls-2',
+    subject: 'backend',
+    title: 'Node.js Microservices & Auth',
+    duration: '40 Minute',
+    lessons: 32,
+    assignments: 7,
+    students: 28,
+    status: 'upcoming',
+    iconBg: 'bg-[#EFF6FF] dark:bg-[#262626]',
+    iconColor: 'text-[#0B63CE] dark:text-[#60A5FA]',
+    icon: 'dns',
+  },
+  {
+    id: 'cls-3',
+    subject: 'typescript',
+    title: 'TypeScript Generics Workshop',
+    duration: '45 Minute',
+    lessons: 18,
+    assignments: 4,
+    students: 22,
+    status: 'live',
+    iconBg: 'bg-[#FEF3C7] dark:bg-[#262626]',
+    iconColor: 'text-[#D97706] dark:text-[#FBBF24]',
+    icon: 'code',
+  },
+  {
+    id: 'cls-4',
+    subject: 'frontend',
+    title: 'CSS Grid & Motion Systems',
+    duration: '35 Minute',
+    lessons: 15,
+    assignments: 3,
+    students: 19,
+    status: 'upcoming',
+    iconBg: 'bg-[#F3E8FF] dark:bg-[#262626]',
+    iconColor: 'text-[#7C3AED] dark:text-[#C4B5FD]',
+    icon: 'palette',
+  },
+];
+
+interface ActivityPoint {
+  month: string;
+  studyHours: number;
+  completionScore: number;
+}
+
+const ACTIVITY_PERIODS: Record<'h2' | 'h1', { label: string; points: ActivityPoint[] }> = {
+  h2: {
+    label: 'Aug – Jan',
+    points: [
+      { month: 'August', studyHours: 60, completionScore: 48 },
+      { month: 'September', studyHours: 47, completionScore: 62 },
+      { month: 'October', studyHours: 63, completionScore: 74 },
+      { month: 'November', studyHours: 54, completionScore: 56 },
+      { month: 'December', studyHours: 76, completionScore: 64 },
+      { month: 'January', studyHours: 66, completionScore: 70 },
+    ],
+  },
+  h1: {
+    label: 'Feb – Jul',
+    points: [
+      { month: 'February', studyHours: 42, completionScore: 50 },
+      { month: 'March', studyHours: 58, completionScore: 65 },
+      { month: 'April', studyHours: 51, completionScore: 58 },
+      { month: 'May', studyHours: 68, completionScore: 76 },
+      { month: 'June', studyHours: 61, completionScore: 69 },
+      { month: 'July', studyHours: 74, completionScore: 82 },
+    ],
+  },
+};
+
+function buildSmoothPath(coords: { x: number; y: number }[]): string {
+  if (coords.length === 0) return '';
+  if (coords.length === 1) return `M ${coords[0].x} ${coords[0].y}`;
+  let d = `M ${coords[0].x} ${coords[0].y}`;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const p0 = coords[i];
+    const p1 = coords[i + 1];
+    const midX = (p0.x + p1.x) / 2;
+    d += ` C ${midX} ${p0.y}, ${midX} ${p1.y}, ${p1.x} ${p1.y}`;
+  }
+  return d;
+}
 
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user, completedLessons, showToast } = useLMS();
+  const { user, completedLessons, showToast, updateUser } = useLMS();
 
-  const goalPct = Math.min(100, Math.round((user.minutesCompletedToday / user.dailyGoalMinutes) * 100));
-  const circumference = 188.5;
-  const dashOffset = circumference - (circumference * goalPct) / 100;
-  const remainingMins = Math.max(0, user.dailyGoalMinutes - user.minutesCompletedToday);
-  const completedCount = 24 + completedLessons.length;
+  const [selectedSubject, setSelectedSubject] = useState<string>('all');
+  const [classFilter, setClassFilter] = useState<'all' | 'live' | 'upcoming'>('all');
+  const [periodKey, setPeriodKey] = useState<'h2' | 'h1'>('h2');
+  const [activeMonthIdx, setActiveMonthIdx] = useState<number>(3); // November (54 Hours)
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
+  const [selectedSlot, setSelectedSlot] = useState('Tomorrow, 10:00 AM');
+  const [bonusPoints, setBonusPoints] = useState(0);
+
+  const carouselRef = useRef<HTMLDivElement>(null);
+
+  const xpDollars = 240 + completedLessons.length * 25;
+  const totalPoints = user.streakDays + bonusPoints;
+  const completedCerts = 18 + completedLessons.length - 2;
+
+  const filteredRecommended = useMemo(() => {
+    if (selectedSubject === 'all') return RECOMMENDED_COURSES;
+    const matches = RECOMMENDED_COURSES.filter((c) => c.subject === selectedSubject);
+    return matches.length > 0 ? matches : RECOMMENDED_COURSES;
+  }, [selectedSubject]);
+
+  const filteredClasses = useMemo(() => {
+    return YOUR_CLASSES.filter((cls) => {
+      const subjectOk = selectedSubject === 'all' || cls.subject === selectedSubject;
+      const statusOk = classFilter === 'all' || cls.status === classFilter;
+      return subjectOk && statusOk;
+    });
+  }, [selectedSubject, classFilter]);
+
+  const scrollCarousel = (dir: 'left' | 'right') => {
+    if (!carouselRef.current) return;
+    const offset = dir === 'left' ? -300 : 300;
+    carouselRef.current.scrollBy({ left: offset, behavior: 'smooth' });
+  };
+
+  // SVG chart geometry
+  const chartW = 520;
+  const chartH = 210;
+  const padL = 36;
+  const padR = 20;
+  const padT = 18;
+  const padB = 34;
+  const plotW = chartW - padL - padR;
+  const plotH = chartH - padT - padB;
+
+  const currentPoints = ACTIVITY_PERIODS[periodKey].points;
+
+  const blueCoords = currentPoints.map((pt, idx) => ({
+    x: padL + (idx / (currentPoints.length - 1)) * plotW,
+    y: padT + plotH - (pt.studyHours / 100) * plotH,
+  }));
+
+  const greenCoords = currentPoints.map((pt, idx) => ({
+    x: padL + (idx / (currentPoints.length - 1)) * plotW,
+    y: padT + plotH - (pt.completionScore / 100) * plotH,
+  }));
+
+  const blueLinePath = buildSmoothPath(blueCoords);
+  const blueAreaPath = `${blueLinePath} L ${blueCoords[blueCoords.length - 1].x} ${padT + plotH} L ${blueCoords[0].x} ${padT + plotH} Z`;
+
+  const greenLinePath = buildSmoothPath(greenCoords);
+  const greenAreaPath = `${greenLinePath} L ${greenCoords[greenCoords.length - 1].x} ${padT + plotH} L ${greenCoords[0].x} ${padT + plotH} Z`;
+
+  const clampedIdx = Math.min(activeMonthIdx, currentPoints.length - 1);
+  const activePoint = currentPoints[clampedIdx];
+  const activeCoord = blueCoords[clampedIdx];
 
   return (
-    <div className="relative w-full overflow-hidden px-space-md lg:px-space-xl py-space-lg space-y-space-xl max-w-[1440px] mx-auto">
-      <div className="absolute -top-32 -left-20 w-96 h-96 rounded-full bg-primary-container/10 blur-[130px] pointer-events-none" />
-      <div className="absolute top-48 right-0 w-80 h-80 rounded-full bg-secondary-container/10 blur-[140px] pointer-events-none" />
-
-      {/* Welcome & Telemetry Hero */}
-      <section className="relative rounded-2xl bg-surface-container-low p-space-md lg:p-space-lg shadow-xl overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary-container/10 via-transparent to-secondary-container/5 pointer-events-none" />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
-          <div className="space-y-space-xs max-w-2xl">
-            <div className="flex flex-wrap items-center gap-space-xs">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-elevated text-secondary font-label-caps text-label-caps uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
-                Level 4 Developer
-              </span>
-              <span className="text-text-muted text-label-meta font-label-meta">•</span>
-              <span className="text-text-secondary font-label-meta text-label-meta">
-                On Track to Complete React
-              </span>
-            </div>
-            <h1 className="font-headline-lg text-headline-lg text-text-primary tracking-tight">
-              Welcome back,{' '}
-              <span className="bg-gradient-to-r from-text-primary via-primary to-secondary bg-clip-text text-transparent">
-                {user.name}
-              </span>
-            </h1>
-            <p className="font-body-default text-body-default text-text-secondary">
-              Your telemetry indicates high velocity. 2 modules remain to hit this week's milestone
-              target for the {user.role} certificate.
-            </p>
-            <div className="pt-space-sm flex flex-wrap items-center gap-space-md">
-              <button
-                type="button"
-                onClick={() => navigate('/my-learning')}
-                className="inline-flex items-center gap-2 px-space-lg py-2.5 rounded-xl bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-title-card text-body-compact shadow-lg shadow-primary-container/20 hover:brightness-110 active:scale-95 transition-all"
-              >
-                <MaterialIcon name="play_arrow" filled className="text-[20px]" />
-                <span>Continue Learning</span>
-              </button>
-              <div className="flex items-center gap-2 text-text-muted font-label-regular text-label-regular">
-                <MaterialIcon name="bolt" className="text-[18px] text-status-success" />
-                <span>Current pace: +28m/day faster than average</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-space-md bg-surface-container rounded-xl p-space-md shadow-md">
-            <div className="flex items-center gap-space-md pr-space-md">
-              <div className="relative flex items-center justify-center w-20 h-20">
-                <svg className="w-20 h-20 -rotate-90" viewBox="0 0 72 72">
-                  <circle
-                    className="text-bg-elevated"
-                    cx="36"
-                    cy="36"
-                    fill="none"
-                    r="30"
-                    stroke="currentColor"
-                    strokeWidth="6"
-                  />
-                  <circle
-                    className="text-secondary transition-all duration-500"
-                    cx="36"
-                    cy="36"
-                    fill="none"
-                    r="30"
-                    stroke="currentColor"
-                    strokeDasharray={circumference}
-                    strokeDashoffset={dashOffset}
-                    strokeLinecap="round"
-                    strokeWidth="6"
-                    style={{ filter: 'drop-shadow(0 0 6px rgba(93, 230, 255, 0.4))' }}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="font-stat-metric text-stat-metric text-text-primary leading-none">
-                    {goalPct}%
-                  </span>
-                  <span className="font-label-caps text-label-caps text-text-muted mt-0.5">GOAL</span>
-                </div>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-label-caps text-label-caps text-text-muted uppercase">
-                  Daily Learning Goal
-                </span>
-                <span className="font-headline-sm text-headline-sm text-text-primary mt-0.5">
-                  {user.minutesCompletedToday}{' '}
-                  <span className="font-label-regular text-label-regular text-text-muted">
-                    / {user.dailyGoalMinutes} min
-                  </span>
-                </span>
-                <span className="font-label-meta text-label-meta text-secondary mt-1">
-                  {remainingMins} mins to target
-                </span>
-              </div>
-            </div>
-
-            <div className="hidden sm:block w-px h-16 bg-surface-container-highest" />
-
-            <div className="flex flex-col justify-between pl-space-xs">
-              <div className="flex items-center justify-between gap-space-md">
-                <span className="font-label-caps text-label-caps text-text-muted uppercase">
-                  Streak Counter
-                </span>
-                <span className="px-2 py-0.5 rounded-full bg-status-warning/10 text-status-warning font-label-caps text-label-caps font-semibold">
-                  🔥 {user.streakDays}-Day
-                </span>
-              </div>
-              <div className="mt-2 space-y-1.5">
-                <span className="font-headline-sm text-headline-sm text-text-primary">
-                  {user.streakDays} Consecutive Days
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {['M', 'T', 'W', 'T'].map((d, idx) => (
-                    <span
-                      key={idx}
-                      className="w-5 h-5 rounded-md bg-status-warning/20 text-status-warning flex items-center justify-center text-[10px] font-bold"
-                    >
-                      {d}
-                    </span>
-                  ))}
-                  <span className="w-5 h-5 rounded-md bg-status-warning text-on-primary-fixed flex items-center justify-center text-[10px] font-bold shadow-sm">
-                    F
-                  </span>
-                  <span className="w-5 h-5 rounded-md bg-bg-elevated text-text-muted flex items-center justify-center text-[10px]">
-                    S
-                  </span>
-                  <span className="w-5 h-5 rounded-md bg-bg-elevated text-text-muted flex items-center justify-center text-[10px]">
-                    S
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6 KPI Stat Cards */}
-      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-space-md">
-        {[
-          { icon: 'school', iconColor: 'text-primary', tag: 'Active', tagColor: 'text-text-muted', val: '4', label: 'Courses Enrolled' },
-          { icon: 'pending_actions', iconColor: 'text-secondary', tag: 'Tracking', tagColor: 'text-secondary', val: '3', label: 'Playlists In Progress' },
-          { icon: 'task_alt', iconColor: 'text-status-success', tag: 'Mastered', tagColor: 'text-status-success', val: '8', label: 'Playlists Completed' },
-          { icon: 'ondemand_video', iconColor: 'text-tertiary', tag: 'Sessions', tagColor: 'text-text-muted', val: String(140 + completedLessons.length), label: 'Videos Watched' },
-          { icon: 'timer', iconColor: 'text-primary-fixed', tag: 'Logged', tagColor: 'text-text-muted', val: '48.5', suffix: 'h', label: 'Total Hours' },
-          { icon: 'local_fire_department', iconColor: 'text-status-warning', tag: '+12%', tagColor: 'text-status-success', val: String(user.streakDays), suffix: 'd', label: 'Current Streak' },
-        ].map((stat) => (
-          <div
-            key={stat.label}
-            className="p-space-md rounded-xl bg-surface-container hover:bg-bg-hover transition-colors shadow-sm flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between">
-              <span className={`p-2 rounded-lg bg-bg-elevated ${stat.iconColor}`}>
-                <MaterialIcon name={stat.icon} className="text-[20px]" />
-              </span>
-              <span className={`font-label-caps text-label-caps uppercase ${stat.tagColor}`}>
-                {stat.tag}
-              </span>
-            </div>
-            <div className="mt-space-md">
-              <span className="font-stat-metric text-stat-metric text-text-primary block leading-none">
-                {stat.val}
-                {stat.suffix && (
-                  <span className="text-headline-sm font-normal text-text-muted ml-0.5">
-                    {stat.suffix}
-                  </span>
-                )}
-              </span>
-              <span className="font-label-meta text-label-meta text-text-secondary mt-1 block">
-                {stat.label}
-              </span>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      {/* Continue Where You Left Off */}
-      <section className="rounded-2xl bg-surface-container p-space-md lg:p-space-lg shadow-xl relative overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-space-sm mb-space-md">
-          <div className="flex items-center gap-space-sm">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-status-success/15 text-status-success font-label-caps text-label-caps">
-              <span className="w-2 h-2 rounded-full bg-status-success animate-ping" />
-              LIVE SESSION
-            </span>
-            <span className="font-headline-sm text-headline-sm text-text-primary">
-              Continue Where You Left Off
-            </span>
-          </div>
-          <span className="font-label-meta text-label-meta text-text-muted flex items-center gap-1">
-            <MaterialIcon name="schedule" className="text-[16px]" />
-            Last watched 2 hours ago
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
-          <div
-            onClick={() => navigate('/my-learning')}
-            className="lg:col-span-5 relative group rounded-xl overflow-hidden bg-bg-elevated aspect-video shadow-lg cursor-pointer"
-          >
-            <SafeImage
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-              src={DASHBOARD_HERO_THUMB}
-              alt="Complete React JS Mastery Course"
-              fallbackLabel="React JS Mastery"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-bg-app via-bg-app/40 to-transparent flex flex-col justify-between p-space-md">
-              <div className="flex justify-between items-start">
-                <span className="px-2 py-1 rounded-md bg-surface-container/90 text-text-primary font-label-caps text-label-caps uppercase backdrop-blur-sm">
-                  4K UHD
-                </span>
-                <span className="px-2 py-1 rounded-md bg-bg-app/80 text-text-muted font-label-caps text-label-caps backdrop-blur-sm">
-                  Lesson 26 of 40
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
+    <div className="w-full min-h-[calc(100vh-68px)] bg-bg-app transition-colors duration-200">
+      {/* Top Subject Filter Strip */}
+      <div className="bg-bg-surface border-b border-border-subtle px-4 lg:px-7 py-3">
+        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            {SUBJECT_TABS.map((tab) => {
+              const isSelected = selectedSubject === tab.id;
+              return (
                 <button
+                  key={tab.id}
                   type="button"
-                  className="w-12 h-12 rounded-full bg-primary-container text-text-primary flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"
+                  onClick={() => setSelectedSubject(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+                    isSelected
+                      ? 'bg-bg-surface border border-[#5B9BF3] text-primary shadow-sm font-semibold'
+                      : 'bg-bg-surface border border-border-subtle text-text-secondary hover:bg-bg-hover'
+                  }`}
                 >
-                  <MaterialIcon name="play_arrow" filled className="text-[28px]" />
+                  <span>{tab.label}</span>
+                  {tab.live && (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#E5484D] text-white text-[9px] font-bold leading-none uppercase">
+                      <span className="w-1 h-1 rounded-full bg-white animate-pulse" />
+                      LIVE
+                    </span>
+                  )}
                 </button>
-                <div className="px-2.5 py-1 rounded-md bg-bg-app/90 font-label-caps text-label-caps text-secondary font-mono">
-                  12:35 / 28:40
-                </div>
-              </div>
-            </div>
-            <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-surface-container-highest">
-              <div className="h-full bg-gradient-to-r from-secondary to-primary-container w-[44%]" />
-            </div>
+              );
+            })}
           </div>
 
-          <div className="lg:col-span-7 flex flex-col justify-between space-y-space-md">
-            <div className="space-y-space-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-label-caps text-label-caps text-primary uppercase">
-                  Full Stack Web Development
-                </span>
-                <span className="text-text-muted text-label-meta font-label-meta">/</span>
-                <span className="font-label-caps text-label-caps text-text-muted uppercase">
-                  Frontend Track
-                </span>
-              </div>
-              <h2 className="font-headline-md text-headline-md text-text-primary tracking-tight">
-                Complete React JS Mastery Course
-              </h2>
-              <div className="flex items-center gap-space-sm pt-1">
-                <span className="font-label-meta text-label-meta text-text-secondary">
-                  Instructor: <strong className="text-text-primary font-medium">Academind / Tech Pro</strong>
-                </span>
-                <span className="w-1 h-1 rounded-full bg-border-strong" />
-                <span className="inline-flex items-center gap-1 font-label-meta text-label-meta text-secondary">
-                  <MaterialIcon name="verified" className="text-[14px]" />
-                  Verified Curriculum
-                </span>
-              </div>
-
-              <div className="mt-space-md p-space-sm rounded-xl bg-surface-container-high space-y-2">
-                <div className="flex items-center justify-between text-body-compact font-body-compact">
-                  <span className="text-text-primary font-medium flex items-center gap-2">
-                    <MaterialIcon name="play_circle" className="text-[18px] text-secondary" />
-                    #26 • React Hooks in Depth: useEffect &amp; Custom Hooks
-                  </span>
-                  <span className="text-text-muted font-label-meta font-label-meta">44% watched</span>
-                </div>
-                <div className="w-full bg-bg-app rounded-full h-2 overflow-hidden">
-                  <div className="bg-secondary h-2 rounded-full transition-all w-[44%]" />
-                </div>
-                <div className="flex justify-between items-center font-label-meta text-label-meta text-text-muted">
-                  <span>Playlist Progress: {completedCount} of 40 videos completed</span>
-                  <span className="text-text-primary font-semibold">
-                    {Math.round((completedCount / 40) * 100)}% Total Complete
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-space-sm pt-space-xs">
-              <button
-                type="button"
-                onClick={() => navigate('/my-learning')}
-                className="inline-flex items-center gap-2 px-space-lg py-2.5 rounded-xl bg-gradient-to-r from-primary-container to-accent-blue-end text-text-primary font-title-card text-body-compact shadow-md hover:brightness-110 active:scale-95 transition-all"
-              >
-                <MaterialIcon name="play_arrow" filled className="text-[20px]" />
-                <span>Resume Learning</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/explore-courses')}
-                className="inline-flex items-center gap-2 px-space-md py-2.5 rounded-xl bg-bg-elevated hover:bg-bg-hover text-text-primary font-title-card text-body-compact transition-colors"
-              >
-                <MaterialIcon name="playlist_play" className="text-[18px]" />
-                <span>View Playlist Details</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/my-notes')}
-                className="inline-flex items-center gap-2 px-space-md py-2.5 rounded-xl bg-bg-elevated hover:bg-bg-hover text-text-secondary hover:text-text-primary font-title-card text-body-compact transition-colors"
-              >
-                <MaterialIcon name="edit_note" className="text-[18px]" />
-                <span>Jump to Notes</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Full Stack Developer Roadmap Summary */}
-      <section className="rounded-2xl bg-surface-container-low p-space-md lg:p-space-lg relative overflow-hidden shadow-lg">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-space-sm mb-space-md">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <MaterialIcon name="alt_route" className="text-[20px] text-tertiary" />
-              <span className="font-headline-sm text-headline-sm text-text-primary">
-                Full Stack Developer Roadmap
-              </span>
-            </div>
-            <p className="font-label-meta text-label-meta text-text-muted">
-              Current Stage:{' '}
-              <span className="text-secondary font-medium">Modern Frontend (Stage 2 of 6)</span>
-            </p>
-          </div>
           <button
             type="button"
-            onClick={() => navigate('/my-roadmaps')}
-            className="self-start md:self-auto inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-bg-elevated text-primary font-body-compact text-body-compact hover:bg-bg-hover transition-colors"
+            onClick={() => navigate('/explore-courses')}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6CC24A] hover:bg-[#5EB43C] text-white text-xs font-semibold shadow-sm transition-colors whitespace-nowrap"
           >
-            <span>View Roadmap Journey</span>
-            <MaterialIcon name="arrow_forward" className="text-[18px]" />
+            <span>Add Subject</span>
+            <MaterialIcon name="add_circle_outline" className="text-[16px]" />
           </button>
-        </div>
-
-        <div className="space-y-space-sm">
-          <div className="flex items-center justify-between font-label-meta text-label-meta">
-            <span className="text-text-secondary">Syllabus Completion</span>
-            <span className="font-stat-metric text-body-default text-primary font-semibold">
-              35% Completed
-            </span>
-          </div>
-          <div className="w-full h-2.5 bg-bg-app rounded-full overflow-hidden p-0.5">
-            <div className="h-full bg-gradient-to-r from-primary to-secondary rounded-full w-[35%]" />
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-space-sm pt-space-xs">
-            <div className="p-space-sm rounded-lg bg-surface-container flex items-center gap-space-sm">
-              <MaterialIcon name="check_circle" filled className="text-status-success text-[20px]" />
-              <div className="flex flex-col min-w-0">
-                <span className="font-title-card text-label-regular text-text-primary truncate">
-                  1. HTML &amp; CSS
-                </span>
-                <span className="font-label-caps text-label-caps text-status-success">COMPLETED</span>
-              </div>
-            </div>
-            <div className="p-space-sm rounded-lg bg-surface-container flex items-center gap-space-sm">
-              <MaterialIcon name="check_circle" filled className="text-status-success text-[20px]" />
-              <div className="flex flex-col min-w-0">
-                <span className="font-title-card text-label-regular text-text-primary truncate">
-                  2. JS Fundamentals
-                </span>
-                <span className="font-label-caps text-label-caps text-status-success">COMPLETED</span>
-              </div>
-            </div>
-            <div className="p-space-sm rounded-lg bg-surface-container-high flex items-center gap-space-sm ring-1 ring-secondary/40">
-              <MaterialIcon name="radio_button_checked" className="text-secondary text-[20px]" />
-              <div className="flex flex-col min-w-0">
-                <span className="font-title-card text-label-regular text-text-primary truncate">
-                  3. React.js Mastery
-                </span>
-                <span className="font-label-caps text-label-caps text-secondary font-semibold">
-                  IN PROGRESS
-                </span>
-              </div>
-            </div>
-            <div className="p-space-sm rounded-lg bg-surface-container/60 opacity-60 flex items-center gap-space-sm">
-              <MaterialIcon name="lock" className="text-text-muted text-[20px]" />
-              <div className="flex flex-col min-w-0">
-                <span className="font-title-card text-label-regular text-text-muted truncate">
-                  4. Backend API
-                </span>
-                <span className="font-label-caps text-label-caps text-text-muted">LOCKED</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-space-md p-space-sm rounded-xl bg-bg-app flex flex-wrap items-center justify-between gap-space-sm">
-            <div className="flex items-center gap-space-sm">
-              <span className="p-1 rounded-md bg-tertiary-container/20 text-tertiary">
-                <MaterialIcon name="recommend" className="text-[18px]" />
-              </span>
-              <span className="font-label-regular text-label-regular text-text-secondary">
-                Next Recommended Step:{' '}
-                <strong className="text-text-primary font-medium">
-                  Master React Query &amp; State Management
-                </strong>
-              </span>
-            </div>
-            <span className="px-2.5 py-1 rounded-full bg-bg-elevated text-secondary font-label-caps text-label-caps font-semibold">
-              Unlocks Stage 3
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Weekly Learning Activity + Recent Activity Feed */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
-        <div className="lg:col-span-7 space-y-space-md">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <h3 className="font-headline-sm text-headline-sm text-text-primary">
-                Weekly Learning Activity
-              </h3>
-              <p className="font-label-meta text-label-meta text-text-muted">
-                Minutes spent in focus modes across 7 days
-              </p>
-            </div>
-            <span className="px-2.5 py-1 rounded-lg bg-surface-container font-label-meta text-label-meta text-text-secondary">
-              Avg: 54m/day
-            </span>
-          </div>
-
-          <div className="rounded-2xl bg-surface-container p-space-md space-y-space-md shadow-md">
-            <div className="h-44 w-full flex items-end justify-between gap-2 pt-space-md px-space-xs">
-              {WEEKLY_BARS.map((bar) => (
-                <div
-                  key={bar.day}
-                  className={`flex-1 flex flex-col items-center gap-2 group ${bar.dim ? 'opacity-40' : ''}`}
-                >
-                  <div className="w-full flex items-end justify-center h-32">
-                    <div
-                      className={`w-full max-w-[36px] rounded-t-md transition-all relative flex flex-col justify-end ${
-                        bar.peak
-                          ? 'bg-gradient-to-t from-primary-container to-secondary shadow-md'
-                          : bar.today
-                          ? 'bg-primary-container'
-                          : 'bg-bg-elevated group-hover:bg-primary-container/40'
-                      }`}
-                      style={{ height: `${bar.pct}%` }}
-                    >
-                      {!bar.dim && (
-                        <span
-                          className={`${
-                            bar.peak ? 'block text-secondary font-bold' : 'hidden group-hover:block text-text-primary'
-                          } absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-bg-app text-[11px] font-mono shadow z-20 whitespace-nowrap`}
-                        >
-                          {bar.minutes}m{bar.peak ? ' 🔥' : ''}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <span
-                    className={`font-label-caps text-label-caps ${
-                      bar.peak
-                        ? 'text-secondary font-bold'
-                        : bar.today
-                        ? 'text-text-primary font-semibold'
-                        : 'text-text-muted'
-                    }`}
-                  >
-                    {bar.day}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="p-space-sm rounded-xl bg-surface-container-low flex items-center justify-between text-label-meta font-label-meta text-text-secondary">
-              <span className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-secondary" />
-                Peak study window: 20:00 - 22:30 (Late Night Focus)
-              </span>
-              <span className="text-text-primary font-semibold">Top Performance</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="lg:col-span-5 space-y-space-md">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <h3 className="font-headline-sm text-headline-sm text-text-primary">
-                Recent Activity Feed
-              </h3>
-              <p className="font-label-meta text-label-meta text-text-muted">
-                Real-time learning telemetry
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/learning-history')}
-              className="text-primary font-label-meta text-label-meta hover:underline"
-            >
-              View Log
-            </button>
-          </div>
-
-          <div className="rounded-2xl bg-surface-container p-space-md space-y-space-sm shadow-md">
-            <div className="relative pl-6 pb-space-sm border-l border-border-subtle">
-              <span className="absolute -left-2.5 top-0 w-5 h-5 rounded-full bg-surface-container flex items-center justify-center">
-                <span className="w-2.5 h-2.5 rounded-full bg-status-success" />
-              </span>
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-title-card text-body-compact text-text-primary">
-                    Completed 'useEffect Basics'
-                  </span>
-                  <span className="font-label-caps text-label-caps text-text-muted">2h ago</span>
-                </div>
-                <p className="font-body-compact text-body-compact text-text-secondary">
-                  Marked video #25 as completed. Duration: 18m 42s.
-                </p>
-              </div>
-            </div>
-
-            <div className="relative pl-6 pb-space-sm border-l border-border-subtle">
-              <span className="absolute -left-2.5 top-0 w-5 h-5 rounded-full bg-surface-container flex items-center justify-center">
-                <span className="w-2.5 h-2.5 rounded-full bg-status-warning" />
-              </span>
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-title-card text-body-compact text-text-primary">
-                    Earned '7-Day Streak Badge'
-                  </span>
-                  <span className="font-label-caps text-label-caps text-text-muted">Yesterday</span>
-                </div>
-                <p className="font-body-compact text-body-compact text-text-secondary">
-                  Maintained consecutive study rhythm. +150 XP rewarded.
-                </p>
-              </div>
-            </div>
-
-            <div className="relative pl-6">
-              <span className="absolute -left-2.5 top-0 w-5 h-5 rounded-full bg-surface-container flex items-center justify-center">
-                <span className="w-2.5 h-2.5 rounded-full bg-secondary" />
-              </span>
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-title-card text-body-compact text-text-primary">
-                    Saved Timestamp Note at 14:10
-                  </span>
-                  <span className="font-label-caps text-label-caps text-text-muted">Yesterday</span>
-                </div>
-                <p className="font-body-compact text-body-compact text-text-secondary">
-                  "Dependency arrays trigger cleanup runs on prop alteration."
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
-      {/* Recommended For You */}
-      <section className="space-y-space-md">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
-          <div>
-            <h3 className="font-headline-md text-headline-md text-text-primary tracking-tight">
-              Recommended For You
-            </h3>
-            <p className="font-body-compact text-body-compact text-text-secondary">
-              Algorithmic course paths matching your stack velocity and roadmap targets
-            </p>
-          </div>
-          <span className="font-label-caps text-label-caps text-text-muted uppercase">
-            Curated by BYTEPATH Engine
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg">
-          {DASHBOARD_RECOMMENDED.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-2xl bg-surface-container p-space-md flex flex-col justify-between hover:bg-bg-hover transition-all duration-200 group shadow-md"
-            >
-              <div className="space-y-space-md">
-                <div className="relative aspect-video rounded-xl overflow-hidden bg-bg-elevated">
-                  <SafeImage
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    src={item.thumb}
-                    alt={item.title}
-                    fallbackLabel={item.author}
-                  />
-                  <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                    <span
-                      className={`px-2 py-0.5 rounded-full ${item.badgeCls} font-label-caps text-label-caps font-bold backdrop-blur-sm`}
-                    >
-                      {item.badge}
-                    </span>
-                  </div>
-                  <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-bg-app/90 font-label-caps text-label-caps text-text-primary">
-                    {item.episodes}
-                  </div>
+      {/* Main Dashboard Container */}
+      <div className="max-w-[1440px] mx-auto px-4 lg:px-7 py-6 space-y-6">
+        {/* Row 1: 3-Column Summary Cards */}
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+          {/* Card 1: Experience XP & Points */}
+          <div className="lg:col-span-4 bg-bg-surface rounded-2xl border border-border-subtle shadow-[0_6px_24px_rgba(15,23,42,0.04)] p-5 flex flex-col justify-between gap-4">
+            <div className="grid grid-cols-2 gap-4 pt-1">
+              <div className="flex flex-col items-center text-center">
+                <div className="w-12 h-10 flex items-center justify-center mb-1.5">
+                  <svg viewBox="0 0 48 36" className="w-11 h-9">
+                    <rect x="4" y="8" width="38" height="22" rx="4" fill="#34A853" transform="rotate(-8 23 19)" />
+                    <rect x="6" y="10" width="34" height="18" rx="3" fill="#4ADE80" transform="rotate(-8 23 19)" />
+                    <circle cx="23" cy="19" r="5" fill="#15803D" transform="rotate(-8 23 19)" />
+                    <text x="20.5" y="22.5" fontSize="9" fontWeight="bold" fill="#FFFFFF">
+                      $
+                    </text>
+                  </svg>
                 </div>
-
-                <div className="space-y-space-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-label-caps text-label-caps text-text-muted uppercase">
-                      {item.author}
-                    </span>
-                    <div className="flex items-center gap-1 text-secondary font-label-caps text-label-caps font-semibold">
-                      <MaterialIcon name="verified" className="text-[16px]" />
-                      <span>{item.qs}</span>
-                    </div>
-                  </div>
-                  <h4 className="font-title-card text-title-card text-text-primary group-hover:text-primary transition-colors line-clamp-1">
-                    {item.title}
-                  </h4>
-                  <div className="p-2.5 rounded-lg bg-surface-container-low text-label-meta font-label-meta text-text-secondary">
-                    <span className="text-secondary font-medium">Why recommended:</span>{' '}
-                    {item.reason}
-                  </div>
-                </div>
+                <span className="text-[11px] text-text-muted font-medium">Experience Dollar</span>
+                <span className="text-[22px] font-bold text-primary leading-tight mt-0.5">
+                  {xpDollars} XD
+                </span>
               </div>
 
-              <div className="pt-space-md flex items-center justify-between border-t border-border-subtle/50 mt-space-md">
-                <span className="font-label-meta text-label-meta text-text-muted">{item.level}</span>
+              <div className="flex flex-col items-center text-center">
+                <div className="w-12 h-10 flex items-center justify-center mb-1.5">
+                  <svg viewBox="0 0 48 36" className="w-11 h-9">
+                    <ellipse cx="18" cy="26" rx="9" ry="4" fill="#D97706" />
+                    <ellipse cx="18" cy="22" rx="9" ry="4" fill="#F59E0B" />
+                    <ellipse cx="18" cy="18" rx="9" ry="4" fill="#FBBF24" />
+                    <ellipse cx="30" cy="27" rx="9" ry="4" fill="#D97706" />
+                    <ellipse cx="30" cy="23" rx="9" ry="4" fill="#F59E0B" />
+                    <ellipse cx="30" cy="19" rx="9" ry="4" fill="#FBBF24" />
+                    <ellipse cx="30" cy="15" rx="9" ry="4" fill="#FDE047" />
+                  </svg>
+                </div>
+                <span className="text-[11px] text-text-muted font-medium">Experience Points</span>
+                <span className="text-[22px] font-bold text-primary leading-tight mt-0.5">
+                  {totalPoints} PTS
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  showToast('Opened Rewards & Achievements', 'success');
+                  navigate('/achievements');
+                }}
+                className="py-2 px-4 rounded-full bg-[#6CC24A] hover:bg-[#5EB43C] text-white text-xs font-semibold shadow-sm transition-colors"
+              >
+                Redeem
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setBonusPoints((p) => p + 5);
+                  updateUser({ minutesCompletedToday: user.minutesCompletedToday + 10 });
+                  showToast('+5 PTS collected! Daily study updated (+10m)', 'success');
+                }}
+                className="py-2 px-4 rounded-full bg-[#EEA236] hover:bg-[#DF9227] text-white text-xs font-semibold shadow-sm transition-colors"
+              >
+                Collect Points
+              </button>
+            </div>
+          </div>
+
+          {/* Card 2: Academic Advisor CTA */}
+          <div className="lg:col-span-4 bg-bg-surface rounded-2xl border border-border-subtle shadow-[0_6px_24px_rgba(15,23,42,0.04)] p-5 flex flex-col items-center justify-center text-center">
+            <h2 className="text-[18px] font-bold text-text-primary leading-snug max-w-[240px]">
+              Schedule a call with an academic advisor
+            </h2>
+            <div className="flex items-center gap-2 mt-2.5 text-[11px] text-text-muted">
+              <span>Powered by</span>
+              <span className="inline-flex items-center gap-1 font-bold text-primary">
+                <MaterialIcon name="school" className="text-[14px]" />
+                BYTEPATH
+              </span>
+              <span className="text-border-strong">|</span>
+              <span className="inline-flex items-center gap-1 font-medium text-text-secondary">
+                <MaterialIcon name="event_available" className="text-[14px] text-primary" />
+                Bookings
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setScheduleModalOpen(true)}
+              className="mt-4 px-7 py-2.5 rounded-full bg-[#0B63CE] hover:bg-[#0953AE] text-white text-xs font-semibold shadow-sm transition-colors"
+            >
+              Schedule Now
+            </button>
+          </div>
+
+          {/* Card 3: User Profile Summary */}
+          <div className="md:col-span-2 lg:col-span-4 bg-bg-surface rounded-2xl border border-border-subtle shadow-[0_6px_24px_rgba(15,23,42,0.04)] p-5 flex flex-col justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <SafeImage
+                src={USER_AVATAR_URL}
+                alt={user.name}
+                className="w-16 h-16 rounded-full object-cover ring-2 ring-border-subtle flex-shrink-0"
+              />
+              <div className="min-w-0">
+                <h3 className="text-[18px] font-bold text-text-primary truncate">{user.name}</h3>
                 <button
                   type="button"
-                  onClick={() => {
-                    showToast(`Enrolled in "${item.title}"`, 'success');
-                    navigate('/my-learning');
-                  }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-bg-elevated hover:bg-primary-container hover:text-text-primary text-text-secondary font-body-compact text-body-compact transition-colors"
+                  onClick={() => navigate('/profile')}
+                  className="text-xs text-primary underline hover:opacity-80 font-medium mt-0.5"
                 >
-                  <span>Enroll Track</span>
-                  <MaterialIcon name="add" className="text-[16px]" />
+                  Edit profile
                 </button>
               </div>
             </div>
-          ))}
+
+            <div className="grid grid-cols-2 gap-4 pt-1 border-t border-border-subtle">
+              <div className="pt-2">
+                <span className="text-[11px] text-text-muted font-medium block">Total Course</span>
+                <div className="flex items-baseline gap-1 mt-0.5">
+                  <span className="text-[22px] font-bold text-[#E69A28] leading-none">24</span>
+                  <span className="text-xs text-[#E69A28] font-medium">Course</span>
+                </div>
+              </div>
+              <div className="pt-2">
+                <span className="text-[11px] text-text-muted font-medium block">
+                  Total Certificates
+                </span>
+                <div className="flex items-baseline gap-1 mt-0.5">
+                  <span className="text-[22px] font-bold text-[#6CC24A] leading-none">
+                    {completedCerts}
+                  </span>
+                  <span className="text-xs text-[#6CC24A] font-medium">Certifications</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Row 2: Recommended Courses Carousel */}
+        <section className="space-y-3.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[18px] font-bold text-text-primary">Recommended Courses</h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollCarousel('left')}
+                className="w-8 h-8 rounded-full bg-bg-surface border border-border-subtle hover:bg-bg-elevated text-text-secondary flex items-center justify-center shadow-sm transition-colors"
+                aria-label="Scroll courses left"
+              >
+                <MaterialIcon name="chevron_left" className="text-[18px]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollCarousel('right')}
+                className="w-8 h-8 rounded-full bg-bg-surface border border-border-subtle hover:bg-bg-elevated text-text-secondary flex items-center justify-center shadow-sm transition-colors"
+                aria-label="Scroll courses right"
+              >
+                <MaterialIcon name="chevron_right" className="text-[18px]" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={carouselRef}
+            className="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth pb-1"
+          >
+            {filteredRecommended.map((course) => (
+              <div
+                key={course.id}
+                className="min-w-[270px] sm:min-w-[290px] lg:min-w-[300px] flex-1 rounded-2xl bg-gradient-to-br from-[#6EEAC8] to-[#5CE0BC] dark:bg-none dark:bg-[#171717] dark:border dark:border-[#333333] p-4 shadow-[0_6px_18px_rgba(92,224,188,0.25)] dark:shadow-none flex flex-col justify-between gap-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[11px] font-medium text-[#000000]/80 dark:text-[#D1D5DB]">
+                      Instructor
+                    </span>
+                    <SafeImage
+                      src={course.instructorAvatar}
+                      alt={course.instructorName}
+                      className="w-7 h-7 rounded-full object-cover border-2 border-white/80 dark:border-[#333333] flex-shrink-0"
+                    />
+                    {course.live && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#E5484D] text-white text-[9px] font-bold uppercase tracking-wide">
+                        <span className="w-1 h-1 rounded-full bg-white animate-pulse" />
+                        LIVE
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      showToast(`Starting "${course.title}"`, 'success');
+                      navigate('/my-learning');
+                    }}
+                    className="px-4 py-1.5 rounded-full bg-[#EEA236] hover:bg-[#DF9227] text-white text-xs font-semibold shadow-sm transition-colors flex-shrink-0"
+                  >
+                    Start
+                  </button>
+                </div>
+
+                <h3 className="text-[16px] font-bold text-[#000000] dark:text-white truncate">
+                  {course.title}
+                </h3>
+
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#262626] dark:border dark:border-[#333333] text-[11px] font-medium text-[#334155] dark:text-[#D1D5DB] shadow-sm">
+                    <MaterialIcon name="schedule" className="text-[15px] text-[#EA580C] dark:text-[#FBBF24]" />
+                    <span>
+                      {course.hoursTaken} Hour Taken / {course.totalHours} Hour
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Row 3: Your Classes + Learning Activities Chart */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left: Your Classes */}
+          <div className="lg:col-span-6 bg-bg-surface rounded-2xl border border-border-subtle shadow-[0_6px_24px_rgba(15,23,42,0.04)] p-6 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-[18px] font-bold text-text-primary">Your Classes</h2>
+              <div className="flex items-center gap-2">
+                {(['all', 'live', 'upcoming'] as const).map((filter) => {
+                  const active = classFilter === filter;
+                  return (
+                    <button
+                      key={filter}
+                      type="button"
+                      onClick={() => setClassFilter(filter)}
+                      className={`px-3.5 py-1 rounded-full text-xs font-medium capitalize transition-all ${
+                        active
+                          ? 'bg-bg-surface border border-primary text-primary shadow-sm font-semibold'
+                          : 'bg-bg-surface border border-border-subtle text-text-muted hover:bg-bg-hover'
+                      }`}
+                    >
+                      {filter}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {filteredClasses.map((cls) => (
+                <div
+                  key={cls.id}
+                  onClick={() => navigate('/my-learning')}
+                  className="rounded-2xl bg-bg-surface border border-border-subtle shadow-[0_4px_16px_rgba(15,23,42,0.05)] hover:border-border-strong hover:shadow-md p-4 transition-all cursor-pointer space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`w-9 h-9 rounded-xl ${cls.iconBg} ${cls.iconColor} flex items-center justify-center flex-shrink-0`}
+                      >
+                        <MaterialIcon name={cls.icon} className="text-[20px]" />
+                      </div>
+                      <h3 className="text-[15px] font-semibold text-text-primary truncate">
+                        {cls.title}
+                      </h3>
+                    </div>
+                    {cls.status === 'live' && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#DC2626] dark:bg-red-950/60 dark:text-red-300 text-[10px] font-bold uppercase flex-shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626] dark:bg-red-400 animate-pulse" />
+                        Live
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-text-secondary">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MaterialIcon name="schedule" className="text-[16px] text-[#D97706]" />
+                      <span>{cls.duration}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <MaterialIcon name="menu_book" className="text-[16px] text-[#D97706]" />
+                      <span>{cls.lessons} Lessons</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <MaterialIcon name="assignment" className="text-[16px] text-[#D97706]" />
+                      <span>{cls.assignments} Assignments</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <MaterialIcon name="group" className="text-[16px] text-[#D97706]" />
+                      <span>{cls.students} Students</span>
+                    </span>
+                  </div>
+                </div>
+              ))}
+
+              {filteredClasses.length === 0 && (
+                <div className="py-10 text-center rounded-2xl bg-surface-container-low border border-dashed border-border-strong">
+                  <p className="text-sm text-text-muted">No classes match the selected filter.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSubject('all');
+                      setClassFilter('all');
+                    }}
+                    className="mt-2 text-xs font-semibold text-primary hover:underline"
+                  >
+                    Reset filters
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right: Learning Activities Area Chart */}
+          <div className="lg:col-span-6 bg-bg-surface rounded-2xl border border-border-subtle shadow-[0_6px_24px_rgba(15,23,42,0.04)] p-6 flex flex-col justify-between">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-[18px] font-bold text-text-primary">Learning Activities</h2>
+                <p className="text-xs text-text-muted mt-0.5">Total time &amp; course completion</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPeriodKey((prev) => (prev === 'h2' ? 'h1' : 'h2'))}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-bg-surface border border-border-subtle hover:bg-bg-hover text-text-secondary text-xs font-medium transition-colors"
+              >
+                <span>Select Date ({ACTIVITY_PERIODS[periodKey].label})</span>
+                <MaterialIcon name="calendar_today" className="text-[14px]" />
+              </button>
+            </div>
+
+            <div className="relative mt-4">
+              <svg
+                viewBox={`0 0 ${chartW} ${chartH}`}
+                className="w-full h-[230px] overflow-visible select-none"
+                role="img"
+                aria-label="Learning Activities Area Chart"
+              >
+                <defs>
+                  <linearGradient id="greenWaveGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#B9F69A" stopOpacity="0.85" />
+                    <stop offset="100%" stopColor="#DCFCE7" stopOpacity="0.1" />
+                  </linearGradient>
+                  <linearGradient id="blueWaveGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#7BB5FF" stopOpacity="0.85" />
+                    <stop offset="100%" stopColor="#DBEAFE" stopOpacity="0.12" />
+                  </linearGradient>
+                </defs>
+
+                {/* Horizontal Grid Lines & Y Labels */}
+                {[0, 20, 40, 60, 80, 100].map((val) => {
+                  const y = padT + plotH - (val / 100) * plotH;
+                  return (
+                    <g key={val}>
+                      <line
+                        x1={padL}
+                        y1={y}
+                        x2={chartW - padR}
+                        y2={y}
+                        className="stroke-border-subtle"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={padL - 10}
+                        y={y + 3.5}
+                        textAnchor="end"
+                        fontSize="10"
+                        className="fill-text-muted"
+                      >
+                        {val}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Green Area Wave */}
+                <path d={greenAreaPath} fill="url(#greenWaveGrad)" />
+                {/* Blue Area Wave */}
+                <path d={blueAreaPath} fill="url(#blueWaveGrad)" />
+
+                {/* Active Vertical Dashed Guide & Tooltip */}
+                {activeCoord && activePoint && (
+                  <g>
+                    <line
+                      x1={activeCoord.x}
+                      y1={activeCoord.y}
+                      x2={activeCoord.x}
+                      y2={padT + plotH}
+                      className="stroke-text-secondary"
+                      strokeWidth="1.2"
+                      strokeDasharray="3 3"
+                    />
+                    <circle
+                      cx={activeCoord.x}
+                      cy={activeCoord.y}
+                      r="4"
+                      className="fill-primary stroke-bg-surface"
+                      strokeWidth="2"
+                    />
+                    <g transform={`translate(${activeCoord.x}, ${activeCoord.y - 24})`}>
+                      <rect
+                        x="-32"
+                        y="-11"
+                        width="64"
+                        height="22"
+                        rx="11"
+                        className="fill-bg-surface stroke-border-subtle"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x="0"
+                        y="3.5"
+                        textAnchor="middle"
+                        fontSize="10"
+                        fontWeight="600"
+                        className="fill-text-primary"
+                      >
+                        {activePoint.studyHours} Hours
+                      </text>
+                    </g>
+                  </g>
+                )}
+
+                {/* X-Axis Month Labels + Interactive Hit Targets */}
+                {currentPoints.map((pt, idx) => {
+                  const cx = blueCoords[idx].x;
+                  const isActive = idx === clampedIdx;
+                  return (
+                    <g
+                      key={pt.month}
+                      className="cursor-pointer"
+                      onClick={() => setActiveMonthIdx(idx)}
+                      onMouseEnter={() => setActiveMonthIdx(idx)}
+                    >
+                      <rect
+                        x={cx - plotW / (currentPoints.length * 2)}
+                        y={padT}
+                        width={plotW / currentPoints.length}
+                        height={plotH + 26}
+                        fill="transparent"
+                      />
+                      <text
+                        x={cx}
+                        y={padT + plotH + 20}
+                        textAnchor="middle"
+                        fontSize="10.5"
+                        fontWeight={isActive ? '600' : '400'}
+                        className={isActive ? 'fill-text-primary' : 'fill-text-muted'}
+                      >
+                        {pt.month}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+
+            <div className="flex justify-center pt-2">
+              <span className="w-4 h-1 rounded-full bg-[#334155] dark:bg-[#9CA3AF]" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Schedule Academic Advisor Modal */}
+      {scheduleModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4"
+          onClick={() => setScheduleModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-bg-surface border border-border-subtle shadow-2xl p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-[18px] font-bold text-text-primary">Schedule Academic Advisor</h3>
+              <button
+                type="button"
+                onClick={() => setScheduleModalOpen(false)}
+                className="p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg-elevated"
+              >
+                <MaterialIcon name="close" className="text-[20px]" />
+              </button>
+            </div>
+            <p className="text-xs text-text-muted">
+              Pick a 1-on-1 mentorship slot to review your roadmap and course progress.
+            </p>
+            <div className="space-y-2">
+              {[
+                'Tomorrow, 10:00 AM',
+                'Tomorrow, 3:30 PM',
+                'Friday, 11:00 AM',
+                'Monday, 2:00 PM',
+              ].map((slot) => (
+                <button
+                  key={slot}
+                  type="button"
+                  onClick={() => setSelectedSlot(slot)}
+                  className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl border text-xs font-medium transition-colors ${
+                    selectedSlot === slot
+                      ? 'border-primary bg-bg-hover text-primary font-semibold'
+                      : 'border-border-subtle bg-surface-container-low text-text-secondary hover:bg-bg-elevated'
+                  }`}
+                >
+                  <span>{slot}</span>
+                  {selectedSlot === slot && (
+                    <MaterialIcon name="check_circle" filled className="text-[16px]" />
+                  )}
+                </button>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setScheduleModalOpen(false)}
+                className="px-4 py-2 rounded-full bg-bg-elevated text-text-secondary text-xs font-semibold hover:bg-surface-container-highest"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setScheduleModalOpen(false);
+                  showToast(`Advisor call booked for ${selectedSlot}`, 'success');
+                }}
+                className="px-5 py-2 rounded-full bg-[#0B63CE] hover:bg-[#0953AE] text-white text-xs font-semibold"
+              >
+                Confirm Booking
+              </button>
+            </div>
+          </div>
         </div>
-      </section>
+      )}
     </div>
   );
 };

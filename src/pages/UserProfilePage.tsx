@@ -23,9 +23,9 @@ export const UserProfilePage: React.FC = () => {
   return (
     <div className="w-full max-w-[1440px] mx-auto px-space-lg py-space-xl flex flex-col gap-space-xl">
       {/* Top Profile Header Card */}
-      <section className="relative overflow-hidden rounded-xl bg-bg-surface shadow-xl p-space-xl">
-        <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-primary-container/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-tertiary-container/10 blur-3xl" />
+      <section className="relative overflow-hidden rounded-xl bg-bg-surface border border-border-subtle shadow-sm p-space-xl">
+        <div className="hidden dark:block pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-primary-container/10 blur-3xl" />
+        <div className="hidden dark:block pointer-events-none absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-tertiary-container/10 blur-3xl" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
           <div className="flex flex-col sm:flex-row sm:items-center gap-space-lg min-w-0">
@@ -97,7 +97,7 @@ export const UserProfilePage: React.FC = () => {
                 setEditGoal(user.goal);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-space-lg py-2.5 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-body-compact text-body-compact font-semibold shadow-md hover:brightness-110 active:translate-y-px transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-space-lg py-2.5 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-white font-body-compact text-body-compact font-semibold shadow-sm hover:brightness-110 active:translate-y-px transition-all cursor-pointer"
             >
               <MaterialIcon name="edit" className="text-[18px]" />
               <span>Edit Profile</span>
@@ -110,7 +110,7 @@ export const UserProfilePage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
         <div className="lg:col-span-5 flex flex-col gap-space-xl">
           {/* Learning Identity */}
-          <section className="rounded-xl bg-bg-surface shadow-md p-space-lg flex flex-col gap-space-lg">
+          <section className="rounded-xl bg-bg-surface border border-border-subtle shadow-sm p-space-lg flex flex-col gap-space-lg">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-space-sm">
                 <MaterialIcon name="badge" className="text-[20px] text-primary" />
@@ -170,8 +170,8 @@ export const UserProfilePage: React.FC = () => {
           </section>
 
           {/* Active Roadmap */}
-          <section className="relative overflow-hidden rounded-xl bg-bg-surface shadow-md p-space-lg flex flex-col gap-space-lg">
-            <div className="pointer-events-none -mt-12 -mr-12 absolute top-0 right-0 w-40 h-40 rounded-full bg-secondary/10 blur-2xl" />
+          <section className="relative overflow-hidden rounded-xl bg-bg-surface border border-border-subtle shadow-sm p-space-lg flex flex-col gap-space-lg">
+            <div className="hidden dark:block pointer-events-none -mt-12 -mr-12 absolute top-0 right-0 w-40 h-40 rounded-full bg-secondary/10 blur-2xl" />
             <div className="relative z-10 flex items-center justify-between">
               <div className="flex items-center gap-space-sm">
                 <MaterialIcon name="account_tree" className="text-[20px] text-secondary" />
@@ -219,7 +219,7 @@ export const UserProfilePage: React.FC = () => {
 
         {/* Right Column */}
         <div className="lg:col-span-7 flex flex-col gap-space-xl">
-          <section className="rounded-xl bg-bg-surface shadow-md p-space-lg flex flex-col gap-space-lg">
+          <section className="rounded-xl bg-bg-surface border border-border-subtle shadow-sm p-space-lg flex flex-col gap-space-lg">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-space-sm">
                 <MaterialIcon name="monitoring" className="text-[20px] text-secondary" />
@@ -301,7 +301,7 @@ export const UserProfilePage: React.FC = () => {
             </div>
           </section>
 
-          <section className="rounded-xl bg-bg-surface shadow-md p-space-lg flex flex-col gap-space-md">
+          <section className="rounded-xl bg-bg-surface border border-border-subtle shadow-sm p-space-lg flex flex-col gap-space-md">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-space-sm">
                 <MaterialIcon name="history" className="text-[20px] text-tertiary" />
@@ -421,7 +421,7 @@ export const UserProfilePage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-space-lg py-2 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-body-compact text-body-compact font-semibold shadow-md hover:brightness-110 transition-all"
+                  className="px-space-lg py-2 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-white font-body-compact text-body-compact font-semibold shadow-sm hover:brightness-110 transition-all"
                 >
                   Save Changes
                 </button>

@@ -16,9 +16,9 @@ export const MyRoadmapsPage: React.FC = () => {
   return (
     <div className="w-full max-w-[1440px] mx-auto px-space-md lg:px-space-xl py-space-lg space-y-space-xl">
       {/* Top HUD */}
-      <div className="relative rounded-2xl bg-surface-container-low p-space-lg lg:p-space-xl shadow-xl overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-primary-container/10 blur-[100px] pointer-events-none" />
-        <div className="absolute top-1/2 -left-20 w-80 h-80 rounded-full bg-secondary-container/10 blur-[90px] pointer-events-none" />
+      <div className="relative rounded-2xl bg-bg-surface border border-border-subtle p-space-lg lg:p-space-xl shadow-sm overflow-hidden">
+        <div className="hidden dark:block absolute -top-24 -right-24 w-96 h-96 rounded-full bg-primary-container/10 blur-[100px] pointer-events-none" />
+        <div className="hidden dark:block absolute top-1/2 -left-20 w-80 h-80 rounded-full bg-secondary-container/10 blur-[90px] pointer-events-none" />
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-start justify-between gap-space-lg">
           <div className="space-y-space-sm max-w-3xl">
@@ -72,7 +72,7 @@ export const MyRoadmapsPage: React.FC = () => {
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-xl bg-surface-container-high shadow-xl p-1.5 z-30 space-y-1 border border-border-subtle">
+                <div className="absolute right-0 mt-2 w-64 rounded-xl bg-bg-surface shadow-xl p-1.5 z-30 space-y-1 border border-border-subtle">
                   {(
                     [
                       { name: 'Full Stack Web', meta: '6 Stages' },
@@ -127,7 +127,7 @@ export const MyRoadmapsPage: React.FC = () => {
         </div>
 
         {/* Telemetry Strip */}
-        <div className="mt-space-lg pt-space-md bg-surface-container/60 rounded-xl p-space-md flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+        <div className="mt-space-lg pt-space-md bg-bg-surface border border-border-subtle rounded-xl p-space-md flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
           <div className="flex items-center gap-space-md w-full md:w-auto">
             <div className="relative flex items-center justify-center w-14 h-14 flex-shrink-0">
               <svg className="w-14 h-14 -rotate-90" viewBox="0 0 36 36">
@@ -197,12 +197,12 @@ export const MyRoadmapsPage: React.FC = () => {
             if (stage.status === 'completed') {
               return (
                 <div key={stage.stageNumber} className="relative flex items-start gap-space-md md:gap-space-lg group">
-                  <div className="relative z-10 flex-shrink-0 w-12 h-12 md:w-18 md:h-18 rounded-2xl bg-surface-container-low flex items-center justify-center shadow-lg">
+                  <div className="relative z-10 flex-shrink-0 w-12 h-12 md:w-18 md:h-18 rounded-2xl bg-bg-surface border border-border-subtle flex items-center justify-center shadow-sm">
                     <div className="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-status-success/20 flex items-center justify-center">
                       <MaterialIcon name="check_circle" className="text-status-success text-[24px]" />
                     </div>
                   </div>
-                  <div className="flex-1 rounded-2xl bg-surface-container-low p-space-md md:p-space-lg shadow-md transition-all hover:bg-surface-container">
+                  <div className="flex-1 rounded-2xl bg-bg-surface border border-border-subtle p-space-md md:p-space-lg shadow-sm transition-all hover:border-border-strong">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-space-xs">
                       <div className="flex items-center gap-2">
                         <span className="font-label-caps text-label-caps px-2.5 py-0.5 rounded-full bg-status-success/15 text-status-success font-semibold tracking-wider uppercase">
@@ -262,15 +262,15 @@ export const MyRoadmapsPage: React.FC = () => {
             if (stage.status === 'active') {
               return (
                 <div key={stage.stageNumber} className="relative flex items-start gap-space-md md:gap-space-lg group">
-                  <div className="relative z-10 flex-shrink-0 w-12 h-12 md:w-18 md:h-18 rounded-2xl bg-surface-container-low flex items-center justify-center shadow-2xl">
+                  <div className="relative z-10 flex-shrink-0 w-12 h-12 md:w-18 md:h-18 rounded-2xl bg-bg-surface border border-border-subtle flex items-center justify-center shadow-sm">
                     <span className="absolute inset-0 rounded-2xl bg-secondary/20 animate-ping" />
-                    <div className="relative w-9 h-9 md:w-11 md:h-11 rounded-xl bg-gradient-to-tr from-primary-container to-secondary flex items-center justify-center text-on-primary font-bold">
+                    <div className="relative w-9 h-9 md:w-11 md:h-11 rounded-xl bg-gradient-to-tr from-primary-container to-secondary flex items-center justify-center text-white font-bold">
                       <MaterialIcon name="electric_bolt" className="text-[24px]" />
                     </div>
                   </div>
 
-                  <div className="flex-1 rounded-2xl bg-surface-container p-space-md md:p-space-lg shadow-xl shadow-secondary/5 relative overflow-hidden">
-                    <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-secondary/10 blur-[60px] pointer-events-none" />
+                  <div className="flex-1 rounded-2xl bg-bg-surface border border-border-subtle p-space-md md:p-space-lg shadow-sm relative overflow-hidden">
+                    <div className="hidden dark:block absolute -top-16 -right-16 w-56 h-56 rounded-full bg-secondary/10 blur-[60px] pointer-events-none" />
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-space-xs relative z-10">
                       <div className="flex items-center gap-2">
                         <span className="font-label-caps text-label-caps px-2.5 py-0.5 rounded-full bg-secondary/20 text-secondary font-bold tracking-wider uppercase">
@@ -293,11 +293,11 @@ export const MyRoadmapsPage: React.FC = () => {
                       {stage.description}
                     </p>
 
-                    <div className="mt-space-md rounded-xl bg-surface-container-high p-space-md space-y-space-sm relative z-10">
+                    <div className="mt-space-md rounded-xl bg-bg-surface border border-border-subtle p-space-md space-y-space-sm relative z-10">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="px-2 py-0.5 rounded bg-primary-container text-on-primary font-label-caps text-label-caps font-bold">
+                            <span className="px-2 py-0.5 rounded bg-primary-container text-white font-label-caps text-label-caps font-bold">
                               IN PROGRESS
                             </span>
                             <span className="font-title-card text-title-card text-text-primary font-semibold">
@@ -315,7 +315,7 @@ export const MyRoadmapsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => navigate('/my-learning')}
-                          className="inline-flex items-center justify-center gap-2 px-space-md py-2.5 rounded-xl bg-gradient-to-r from-primary-container to-accent-blue-end text-text-primary font-body-compact text-body-compact font-semibold shadow-lg shadow-primary-container/20 hover:brightness-110 active:scale-95 transition-all flex-shrink-0"
+                          className="inline-flex items-center justify-center gap-2 px-space-md py-2.5 rounded-xl bg-gradient-to-r from-primary-container to-accent-blue-end text-white font-body-compact text-body-compact font-semibold shadow-sm hover:brightness-110 active:scale-95 transition-all flex-shrink-0"
                         >
                           <MaterialIcon name="play_circle" className="text-[18px]" />
                           <span>Resume Topic</span>
@@ -339,9 +339,9 @@ export const MyRoadmapsPage: React.FC = () => {
                           <div
                             key={t.label}
                             onClick={() => t.unlocked && navigate('/my-learning')}
-                            className={`p-space-sm rounded-xl bg-surface-container-low flex items-center justify-between ${
+                            className={`p-space-sm rounded-xl bg-bg-surface border border-border-subtle flex items-center justify-between ${
                               t.unlocked
-                                ? 'hover:bg-surface-container-high cursor-pointer'
+                                ? 'hover:bg-bg-hover cursor-pointer'
                                 : 'opacity-80 hover:opacity-100'
                             } transition-all`}
                           >
@@ -379,12 +379,12 @@ export const MyRoadmapsPage: React.FC = () => {
                 key={stage.stageNumber}
                 className="relative flex items-start gap-space-md md:gap-space-lg group opacity-70 hover:opacity-90 transition-opacity"
               >
-                <div className="relative z-10 flex-shrink-0 w-12 h-12 md:w-18 md:h-18 rounded-2xl bg-surface-container-low flex items-center justify-center shadow">
-                  <div className="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-surface-container-high flex items-center justify-center">
+                <div className="relative z-10 flex-shrink-0 w-12 h-12 md:w-18 md:h-18 rounded-2xl bg-bg-surface border border-border-subtle flex items-center justify-center shadow-sm">
+                  <div className="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-bg-elevated border border-border-subtle flex items-center justify-center">
                     <MaterialIcon name="lock" className="text-text-muted text-[22px]" />
                   </div>
                 </div>
-                <div className="flex-1 rounded-2xl bg-surface-container-low p-space-md md:p-space-lg shadow-sm">
+                <div className="flex-1 rounded-2xl bg-bg-surface border border-border-subtle p-space-md md:p-space-lg shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-space-xs">
                     <div className="flex items-center gap-2">
                       <span className="font-label-caps text-label-caps px-2.5 py-0.5 rounded-full bg-surface-container-high text-text-muted uppercase font-semibold">
@@ -425,7 +425,7 @@ export const MyRoadmapsPage: React.FC = () => {
 
         {/* Right Flight Deck */}
         <div className="lg:col-span-4 space-y-space-lg sticky top-24">
-          <div className="rounded-2xl bg-surface-container p-space-lg shadow-xl relative overflow-hidden">
+          <div className="rounded-2xl bg-bg-surface border border-border-subtle p-space-lg shadow-sm relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-secondary to-primary-container" />
             <div className="flex items-center gap-2 text-secondary mb-space-xs">
               <MaterialIcon name="psychology" className="text-[20px]" />
@@ -444,14 +444,14 @@ export const MyRoadmapsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/my-learning')}
-                className="w-full py-2.5 px-space-md rounded-xl bg-gradient-to-r from-primary-container to-accent-blue-end text-text-primary font-body-compact text-body-compact font-semibold hover:brightness-110 active:scale-95 transition-all text-center"
+                className="w-full py-2.5 px-space-md rounded-xl bg-gradient-to-r from-primary-container to-accent-blue-end text-white font-body-compact text-body-compact font-semibold hover:brightness-110 active:scale-95 transition-all text-center"
               >
                 Continue Learning
               </button>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-surface-container-low p-space-lg shadow-md space-y-space-md">
+          <div className="rounded-2xl bg-bg-surface border border-border-subtle p-space-lg shadow-sm space-y-space-md">
             <div className="flex items-center justify-between">
               <span className="font-label-caps text-label-caps text-text-muted uppercase tracking-wider">
                 Milestone Playlist
@@ -470,8 +470,8 @@ export const MyRoadmapsPage: React.FC = () => {
                 alt="Complete React JS Mastery"
                 fallbackLabel="React JS Mastery"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-bg-app via-bg-app/50 to-transparent flex flex-col justify-end p-space-md">
-                <span className="px-2 py-0.5 rounded bg-secondary-container/90 text-on-secondary font-label-caps text-label-caps font-bold self-start mb-1">
+              <div className="absolute inset-0 bg-gradient-to-t from-white/90 via-white/35 to-transparent dark:from-bg-app dark:via-bg-app/50 flex flex-col justify-end p-space-md">
+                <span className="px-2 py-0.5 rounded bg-primary text-white font-label-caps text-label-caps font-bold self-start mb-1">
                   RECOMMENDED
                 </span>
                 <div className="font-title-card text-title-card text-text-primary font-bold line-clamp-1">
@@ -495,7 +495,7 @@ export const MyRoadmapsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-surface-container-low p-space-lg shadow-md space-y-space-md">
+          <div className="rounded-2xl bg-bg-surface border border-border-subtle p-space-lg shadow-sm space-y-space-md">
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="font-title-card text-title-card text-text-primary font-bold">
@@ -513,7 +513,7 @@ export const MyRoadmapsPage: React.FC = () => {
               {milestones.map((m) => (
                 <label
                   key={m.id}
-                  className="flex items-start gap-3 p-2.5 rounded-xl bg-surface-container/60 hover:bg-surface-container transition-colors cursor-pointer select-none"
+                  className="flex items-start gap-3 p-2.5 rounded-xl bg-bg-surface border border-border-subtle hover:bg-bg-hover transition-colors cursor-pointer select-none"
                 >
                   <input
                     type="checkbox"
@@ -544,7 +544,7 @@ export const MyRoadmapsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-surface-container-low p-space-lg shadow-md space-y-space-sm">
+          <div className="rounded-2xl bg-bg-surface border border-border-subtle p-space-lg shadow-sm space-y-space-sm">
             <div className="flex items-center justify-between">
               <span className="font-title-card text-title-card text-text-primary font-bold">
                 Skill Competency Index

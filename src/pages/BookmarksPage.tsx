@@ -93,13 +93,13 @@ export const BookmarksPage: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-space-sm bg-bg-sidebar p-1.5 rounded-xl w-fit overflow-x-auto max-w-full">
+      <div className="flex items-center gap-space-sm bg-bg-surface border border-border-subtle p-1.5 rounded-xl w-fit overflow-x-auto max-w-full shadow-sm">
         <button
           type="button"
           onClick={() => setActiveTab('playlists')}
           className={`px-space-md py-2 rounded-lg font-body-compact text-body-compact font-medium transition-all flex items-center gap-space-sm ${
             activeTab === 'playlists'
-              ? 'bg-bg-elevated text-text-primary shadow-sm'
+              ? 'bg-bg-hover text-primary font-semibold border border-primary/25 shadow-sm'
               : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover/50'
           }`}
         >
@@ -114,7 +114,7 @@ export const BookmarksPage: React.FC = () => {
           onClick={() => setActiveTab('courses')}
           className={`px-space-md py-2 rounded-lg font-body-compact text-body-compact font-medium transition-all flex items-center gap-space-sm ${
             activeTab === 'courses'
-              ? 'bg-bg-elevated text-text-primary shadow-sm'
+              ? 'bg-bg-hover text-primary font-semibold border border-primary/25 shadow-sm'
               : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover/50'
           }`}
         >
@@ -129,7 +129,7 @@ export const BookmarksPage: React.FC = () => {
           onClick={() => setActiveTab('videos')}
           className={`px-space-md py-2 rounded-lg font-body-compact text-body-compact font-medium transition-all flex items-center gap-space-sm ${
             activeTab === 'videos'
-              ? 'bg-bg-elevated text-text-primary shadow-sm'
+              ? 'bg-bg-hover text-primary font-semibold border border-primary/25 shadow-sm'
               : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover/50'
           }`}
         >
@@ -148,26 +148,26 @@ export const BookmarksPage: React.FC = () => {
               {filteredPlaylists.map((item) => (
                 <article
                   key={item.id}
-                  className="bg-bg-surface rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-200 group flex flex-col justify-between"
+                  className="bg-bg-surface border border-border-subtle rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 group flex flex-col justify-between"
                 >
                   <div>
-                    <div className="relative aspect-video w-full overflow-hidden bg-surface-container-lowest">
+                    <div className="relative aspect-video w-full overflow-hidden bg-bg-elevated">
                       <SafeImage
                         className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
                         src={item.thumbnail}
                         alt={item.title}
                         fallbackLabel={item.channel}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-bg-app/90 via-bg-app/20 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-white/85 via-white/15 to-transparent dark:from-bg-app/90 dark:via-bg-app/20" />
                       <button
                         type="button"
                         onClick={() => removeSavedPlaylist(item.id)}
                         aria-label="Remove bookmark"
-                        className="absolute top-space-sm right-space-sm w-9 h-9 rounded-full bg-bg-app/80 backdrop-blur-md flex items-center justify-center text-primary hover:text-status-error hover:bg-bg-elevated transition-colors"
+                        className="absolute top-space-sm right-space-sm w-9 h-9 rounded-full bg-white/95 dark:bg-bg-app/80 backdrop-blur-md flex items-center justify-center text-primary hover:text-status-error hover:bg-bg-elevated transition-colors shadow-sm"
                       >
                         <MaterialIcon name="bookmark" filled className="text-[20px]" />
                       </button>
-                      <div className="absolute bottom-space-sm left-space-sm flex items-center gap-space-xs px-2.5 py-1 rounded-md bg-bg-app/85 backdrop-blur-md">
+                      <div className="absolute bottom-space-sm left-space-sm flex items-center gap-space-xs px-2.5 py-1 rounded-md bg-white/95 dark:bg-bg-app/85 backdrop-blur-md shadow-sm">
                         <MaterialIcon name="playlist_play" className="text-[14px] text-secondary" />
                         <span className="font-label-meta text-label-meta text-text-primary">
                           {item.durationLabel}
@@ -217,7 +217,7 @@ export const BookmarksPage: React.FC = () => {
                       onClick={() => navigate('/my-learning')}
                       className={`w-full py-2.5 px-space-md rounded-lg font-body-compact text-body-compact font-semibold transition-all flex items-center justify-center gap-space-xs ${
                         (item.progress ?? 0) > 0
-                          ? 'bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary hover:brightness-110'
+                          ? 'bg-gradient-to-b from-primary-container to-accent-blue-end text-white hover:brightness-110'
                           : 'bg-bg-elevated hover:bg-bg-hover text-text-primary'
                       }`}
                     >
@@ -251,7 +251,7 @@ export const BookmarksPage: React.FC = () => {
           {SAVED_COURSES.map((c) => (
             <div
               key={c.id}
-              className="bg-bg-surface rounded-xl p-space-lg shadow-md flex flex-col justify-between gap-space-md"
+              className="bg-bg-surface border border-border-subtle rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md"
             >
               <div className="flex items-start justify-between gap-space-sm">
                 <span className={`px-2.5 py-0.5 rounded-full font-label-caps text-label-caps uppercase ${c.tagCls}`}>
@@ -282,7 +282,7 @@ export const BookmarksPage: React.FC = () => {
             <div
               key={v.id}
               onClick={() => navigate('/my-learning')}
-              className="bg-bg-surface hover:bg-bg-elevated rounded-xl p-space-lg shadow-md flex items-center justify-between gap-space-md cursor-pointer transition-colors"
+              className="bg-bg-surface border border-border-subtle hover:bg-bg-elevated rounded-xl p-space-lg shadow-sm flex items-center justify-between gap-space-md cursor-pointer transition-colors"
             >
               <div className="min-w-0">
                 <span className="font-label-caps text-label-caps text-secondary">{v.duration}</span>

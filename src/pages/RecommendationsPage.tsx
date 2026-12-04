@@ -163,32 +163,32 @@ export const RecommendationsPage: React.FC = () => {
         return (
           <article
             key={item.id}
-            className="group flex flex-col rounded-2xl bg-bg-surface overflow-hidden shadow-md hover:bg-bg-elevated transition-colors duration-200"
+            className="group flex flex-col rounded-2xl bg-bg-surface border border-border-subtle overflow-hidden shadow-sm hover:shadow-md transition-all duration-200"
           >
-            <div className="relative aspect-video w-full overflow-hidden bg-surface-container-lowest">
+            <div className="relative aspect-video w-full overflow-hidden bg-bg-elevated">
               <SafeImage
                 className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                 src={item.thumb}
                 alt={item.title}
                 fallbackLabel={item.author}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-bg-app/90 via-bg-app/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-white/85 via-white/15 to-transparent dark:from-bg-app/90 dark:via-bg-app/20" />
               <button
                 type="button"
                 aria-label="Bookmark playlist"
                 onClick={() => toggleBookmark(item.id, item.title)}
-                className={`absolute top-3 right-3 w-9 h-9 rounded-full bg-bg-app/80 backdrop-blur-md flex items-center justify-center transition-colors ${
+                className={`absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 dark:bg-bg-app/80 backdrop-blur-md flex items-center justify-center transition-colors shadow-sm ${
                   bookmarked ? 'text-secondary' : 'text-text-secondary hover:text-secondary'
                 }`}
               >
                 <MaterialIcon name="bookmark" filled={bookmarked} className="text-[20px]" />
               </button>
               <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-bg-app/85 backdrop-blur-md font-label-caps text-label-caps text-status-success">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 dark:bg-bg-app/85 backdrop-blur-md font-label-caps text-label-caps text-status-success shadow-sm">
                   <MaterialIcon name="verified" filled className="text-[13px]" />
                   {item.qs}/100 Quality
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-bg-app/85 backdrop-blur-md font-label-meta text-label-meta text-text-primary">
+                <span className="px-2.5 py-1 rounded-full bg-white/95 dark:bg-bg-app/85 backdrop-blur-md font-label-meta text-label-meta text-text-primary shadow-sm">
                   {item.videos} Videos
                 </span>
               </div>
@@ -220,7 +220,7 @@ export const RecommendationsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/my-learning')}
-                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-body-compact text-body-compact font-semibold flex items-center justify-center gap-2 hover:brightness-110 transition-all"
+                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-b from-primary-container to-accent-blue-end text-white font-body-compact text-body-compact font-semibold flex items-center justify-center gap-2 hover:brightness-110 transition-all"
               >
                 <MaterialIcon name="play_circle" filled className="text-[18px]" />
                 <span>Start Learning</span>
@@ -235,9 +235,9 @@ export const RecommendationsPage: React.FC = () => {
   return (
     <div className="w-full max-w-[1440px] mx-auto px-space-lg py-space-xl space-y-14">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-bg-surface p-space-xl shadow-xl">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-primary-container/15 blur-[100px]" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-tertiary-container/10 blur-[100px]" />
+      <section className="relative overflow-hidden rounded-2xl bg-bg-surface border border-border-subtle p-space-xl shadow-sm">
+        <div className="hidden dark:block pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-primary-container/15 blur-[100px]" />
+        <div className="hidden dark:block pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-tertiary-container/10 blur-[100px]" />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
           <div className="lg:col-span-8 space-y-space-md">
@@ -264,7 +264,7 @@ export const RecommendationsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/my-learning')}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-title-card text-title-card shadow-md hover:brightness-110 active:translate-y-px transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-b from-primary-container to-accent-blue-end text-white font-title-card text-title-card shadow-md hover:brightness-110 active:translate-y-px transition-all"
               >
                 <MaterialIcon name="play_arrow" filled className="text-[20px]" />
                 <span>Start Recommended Path</span>

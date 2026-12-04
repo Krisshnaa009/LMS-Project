@@ -2,13 +2,133 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+
+  /* Centralized Light Theme Tokens */
+  --background: 255 255 255;
+  --foreground: 0 0 0;
+  --card: 255 255 255;
+  --card-foreground: 0 0 0;
+  --input: 255 255 255;
+  --input-foreground: 0 0 0;
+  --border: 229 231 235;
+  --muted: 255 255 255;
+  --muted-foreground: 68 68 68;
+  --placeholder: 107 114 128;
+
+  /* Semantic Surface & Text Aliases (direct RGB triplets for Tailwind opacity support) */
+  --c-bg-app: 255 255 255;
+  --c-bg-sidebar: 255 255 255;
+  --c-bg-surface: 255 255 255;
+  --c-bg-elevated: 255 255 255;
+  --c-bg-hover: 235 244 255;
+
+  --c-surface: 255 255 255;
+  --c-surface-lowest: 255 255 255;
+  --c-surface-low: 255 255 255;
+  --c-surface-container: 255 255 255;
+  --c-surface-high: 255 255 255;
+  --c-surface-highest: 229 231 235;
+  --c-surface-bright: 255 255 255;
+
+  --c-text-primary: 0 0 0;
+  --c-text-secondary: 68 68 68;
+  --c-text-muted: 82 82 91;
+
+  --c-border-subtle: 229 231 235;
+  --c-border-strong: 209 213 219;
+
+  --c-primary: 11 99 206;
+  --c-primary-container: 11 99 206;
+  --c-accent-blue-end: 29 78 216;
+  --c-primary-fixed: 219 234 254;
+  --c-on-primary: 255 255 255;
+
+  --c-secondary: 2 132 199;
+  --c-secondary-container: 186 230 253;
+  --c-on-secondary-container: 3 105 161;
+
+  --c-tertiary: 124 58 237;
+  --c-tertiary-container: 237 233 254;
+  --c-on-tertiary-container: 91 33 182;
+
+  --c-status-success: 22 163 74;
+  --c-status-warning: 217 119 6;
+  --c-status-error: 220 38 38;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* Centralized Dark Theme Tokens */
+  --background: 15 15 15;
+  --foreground: 255 255 255;
+  --card: 23 23 23;
+  --card-foreground: 255 255 255;
+  --input: 31 31 31;
+  --input-foreground: 255 255 255;
+  --border: 51 51 51;
+  --muted: 38 38 38;
+  --muted-foreground: 209 213 219;
+  --placeholder: 156 163 175;
+
+  /* Semantic Surface & Text Aliases */
+  --c-bg-app: var(--background);
+  --c-bg-sidebar: 18 18 18;
+  --c-bg-surface: var(--card);
+  --c-bg-elevated: var(--input);
+  --c-bg-hover: var(--muted);
+
+  --c-surface: var(--card);
+  --c-surface-lowest: 12 12 12;
+  --c-surface-low: var(--card);
+  --c-surface-container: var(--card);
+  --c-surface-high: var(--muted);
+  --c-surface-highest: 51 51 51;
+  --c-surface-bright: 46 46 46;
+
+  --c-text-primary: var(--foreground);
+  --c-text-secondary: var(--muted-foreground);
+  --c-text-muted: 156 163 175;
+
+  --c-border-subtle: var(--border);
+  --c-border-strong: 75 85 99;
+
+  --c-primary: 96 165 250;
+  --c-primary-container: 37 99 235;
+  --c-accent-blue-end: 29 78 216;
+  --c-primary-fixed: 30 58 138;
+  --c-on-primary: 255 255 255;
+
+  --c-secondary: 56 189 248;
+  --c-secondary-container: 12 74 110;
+  --c-on-secondary-container: 186 230 253;
+
+  --c-tertiary: 196 181 253;
+  --c-tertiary-container: 76 29 149;
+  --c-on-tertiary-container: 237 233 254;
+
+  --c-status-success: 74 222 128;
+  --c-status-warning: 251 191 36;
+  --c-status-error: 248 113 113;
+}
+
 @layer base {
   html,
   body {
     margin: 0;
     padding: 0;
-    background-color: #080d18;
-    color: #dee2f2;
+    background-color: rgb(var(--background));
+    color: rgb(var(--foreground));
+  }
+
+  html:not(.dark),
+  html:not(.dark) body,
+  html:not(.dark) #root,
+  html:not(.dark) main {
+    background-color: #ffffff;
+    color: #000000;
   }
 
   body {
@@ -22,6 +142,61 @@
   main > :last-child {
     margin-bottom: 0 !important;
   }
+
+  /* Consistent Form Controls & Writing Surfaces */
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    background-color: rgb(var(--input));
+    color: rgb(var(--input-foreground));
+    border: 1px solid rgb(var(--border));
+    caret-color: rgb(var(--input-foreground));
+  }
+
+  input:not([type='checkbox']):not([type='radio'])::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--placeholder));
+    opacity: 1;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: rgb(var(--c-primary));
+    box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.16);
+  }
+
+  textarea {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    line-height: 1.6;
+  }
+
+  option {
+    background-color: rgb(var(--card));
+    color: rgb(var(--card-foreground));
+  }
+
+  ::selection {
+    background-color: rgb(var(--c-primary) / 0.22);
+    color: rgb(var(--foreground));
+  }
+}
+
+/* Transparent search/inline inputs inside bordered wrappers */
+input[data-inline-input='true'],
+select[data-inline-input='true'] {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Ensure white text on solid primary gradient / container buttons across pages */
+.bg-primary-container.text-text-primary,
+.from-primary-container.text-text-primary {
+  color: #ffffff;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -43,10 +218,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #24334a;
+  background: rgb(var(--c-border-strong));
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #344862;
+  background: rgb(var(--c-text-muted));
 }

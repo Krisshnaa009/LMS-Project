@@ -107,7 +107,7 @@ export const AchievementsPage: React.FC = () => {
           </h1>
         </div>
 
-        <div className="w-full lg:w-[420px] bg-bg-surface rounded-xl p-space-md shadow-md relative overflow-hidden">
+        <div className="w-full lg:w-[420px] bg-bg-surface border border-border-subtle rounded-xl p-space-md shadow-sm relative overflow-hidden">
           <div className="flex items-center justify-between mb-space-xs">
             <div className="flex items-center gap-space-sm">
               <MaterialIcon name="bolt" className="text-secondary text-[18px]" />
@@ -119,7 +119,7 @@ export const AchievementsPage: React.FC = () => {
               {user.minutesCompletedToday} / {user.dailyGoalMinutes} min today
             </span>
           </div>
-          <div className="w-full h-2 bg-bg-elevated rounded-full overflow-hidden mb-space-xs">
+          <div className="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden mb-space-xs">
             <div
               className="h-full bg-gradient-to-r from-secondary to-primary-container rounded-full transition-all duration-700"
               style={{ width: `${goalPct}%` }}
@@ -138,8 +138,8 @@ export const AchievementsPage: React.FC = () => {
 
       {/* Top Summary Row: 4 Stat Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md mb-12">
-        <div className="bg-bg-surface rounded-xl p-space-lg shadow-sm relative overflow-hidden group hover:bg-bg-elevated transition-colors duration-200">
-          <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-status-warning/10 blur-2xl pointer-events-none" />
+        <div className="bg-bg-surface border border-border-subtle rounded-xl p-space-lg shadow-sm relative overflow-hidden group hover:bg-bg-elevated transition-colors duration-200">
+          <div className="hidden dark:block absolute -right-6 -top-6 w-24 h-24 rounded-full bg-status-warning/10 blur-2xl pointer-events-none" />
           <div className="flex items-start justify-between mb-space-md">
             <span className="font-label-caps text-label-caps text-text-muted uppercase">
               CURRENT STREAK
@@ -169,8 +169,8 @@ export const AchievementsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-bg-surface rounded-xl p-space-lg shadow-sm relative overflow-hidden group hover:bg-bg-elevated transition-colors duration-200">
-          <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-secondary/10 blur-2xl pointer-events-none" />
+        <div className="bg-bg-surface border border-border-subtle rounded-xl p-space-lg shadow-sm relative overflow-hidden group hover:bg-bg-elevated transition-colors duration-200">
+          <div className="hidden dark:block absolute -right-6 -top-6 w-24 h-24 rounded-full bg-secondary/10 blur-2xl pointer-events-none" />
           <div className="flex items-start justify-between mb-space-md">
             <span className="font-label-caps text-label-caps text-text-muted uppercase">TOTAL TIME</span>
             <MaterialIcon name="schedule" className="text-secondary text-[22px]" />
@@ -183,15 +183,15 @@ export const AchievementsPage: React.FC = () => {
             48.5h Total Learning Time
           </p>
           <div className="mt-space-md pt-space-xs flex items-center justify-between">
-            <div className="w-24 h-1.5 bg-bg-app rounded-full overflow-hidden">
+            <div className="w-24 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
               <div className="h-full bg-secondary rounded-full w-[97%]" />
             </div>
             <span className="font-label-caps text-label-caps text-text-muted">AVG 1.4H/DAY</span>
           </div>
         </div>
 
-        <div className="bg-bg-surface rounded-xl p-space-lg shadow-sm relative overflow-hidden group hover:bg-bg-elevated transition-colors duration-200">
-          <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-primary-container/10 blur-2xl pointer-events-none" />
+        <div className="bg-bg-surface border border-border-subtle rounded-xl p-space-lg shadow-sm relative overflow-hidden group hover:bg-bg-elevated transition-colors duration-200">
+          <div className="hidden dark:block absolute -right-6 -top-6 w-24 h-24 rounded-full bg-primary-container/10 blur-2xl pointer-events-none" />
           <div className="flex items-start justify-between mb-space-md">
             <span className="font-label-caps text-label-caps text-text-muted uppercase">CURRICULUM</span>
             <MaterialIcon name="playlist_add_check" className="text-primary-container text-[22px]" />
@@ -209,8 +209,8 @@ export const AchievementsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-bg-surface rounded-xl p-space-lg shadow-sm relative overflow-hidden group hover:bg-bg-elevated transition-colors duration-200">
-          <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-tertiary/10 blur-2xl pointer-events-none" />
+        <div className="bg-bg-surface border border-border-subtle rounded-xl p-space-lg shadow-sm relative overflow-hidden group hover:bg-bg-elevated transition-colors duration-200">
+          <div className="hidden dark:block absolute -right-6 -top-6 w-24 h-24 rounded-full bg-tertiary/10 blur-2xl pointer-events-none" />
           <div className="flex items-start justify-between mb-space-md">
             <span className="font-label-caps text-label-caps text-text-muted uppercase">LECTURES</span>
             <MaterialIcon name="play_circle" className="text-tertiary text-[22px]" />
@@ -249,10 +249,10 @@ export const AchievementsPage: React.FC = () => {
           {earnedBadges.map((b) => (
             <div
               key={b.title}
-              className="bg-bg-surface rounded-xl p-space-lg shadow-md relative overflow-hidden group hover:bg-bg-elevated transition-all duration-200"
+              className="bg-bg-surface border border-border-subtle rounded-xl p-space-lg shadow-sm relative overflow-hidden group hover:bg-bg-elevated transition-all duration-200"
             >
               <div
-                className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-2xl pointer-events-none transition-colors ${b.glow}`}
+                className={`hidden dark:block absolute -top-12 -right-12 w-32 h-32 rounded-full blur-2xl pointer-events-none transition-colors ${b.glow}`}
               />
               <div className="flex items-center justify-between mb-space-lg relative">
                 <div
@@ -306,7 +306,7 @@ export const AchievementsPage: React.FC = () => {
           {upcomingMilestones.map((m) => (
             <div
               key={m.title}
-              className="bg-surface-container-low rounded-xl p-space-lg shadow-sm flex flex-col justify-between"
+              className="bg-bg-surface border border-border-subtle rounded-xl p-space-lg shadow-sm flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-space-md">
@@ -333,7 +333,7 @@ export const AchievementsPage: React.FC = () => {
                   </span>
                   <span className={`font-label-meta text-label-meta ${m.valCls}`}>{m.pct}%</span>
                 </div>
-                <div className="w-full h-1.5 bg-bg-app rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-700 ${m.barCls}`}
                     style={{ width: `${m.pct}%` }}

@@ -62,6 +62,9 @@ interface LMSContextValue {
   clearCompare: () => void;
   isCompareModalOpen: boolean;
   setCompareModalOpen: (open: boolean) => void;
+  darkMode: boolean;
+  setDarkMode: (dark: boolean) => void;
+  toggleDarkMode: () => void;
   toast: ToastMessage | null;
   showToast: (text: string, tone?: 'success' | 'info' | 'warning') => void;
 }
@@ -110,7 +113,28 @@ export const LMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [milestones, setMilestones] = useState<RoadmapMilestone[]>(INITIAL_ROADMAP_MILESTONES);
   const [compareItems, setCompareItems] = useState<CompareEntry[]>([]);
   const [isCompareModalOpen, setCompareModalOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      localStorage.removeItem('bytepath_dark_mode');
+      return localStorage.getItem('bytepath_theme_mode_v2') === 'dark';
+    } catch {
+      return false;
+    }
+  });
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    try {
+      localStorage.setItem('bytepath_theme_mode_v2', darkMode ? 'dark' : 'white');
+    } catch {
+      // ignore storage errors
+    }
+  }, [darkMode]);
+
+  const toggleDarkMode = () => {
+    setDarkMode((prev) => !prev);
+  };
 
   useEffect(() => {
     try {
@@ -243,6 +267,9 @@ export const LMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         clearCompare,
         isCompareModalOpen,
         setCompareModalOpen,
+        darkMode,
+        setDarkMode,
+        toggleDarkMode,
         toast,
         showToast,
       }}

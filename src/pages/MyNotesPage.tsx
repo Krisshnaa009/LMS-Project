@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MaterialIcon } from '../components/MediaElements';
+import { AutoResizeTextarea, MaterialIcon } from '../components/MediaElements';
 import { useLMS } from '../context/LMSContext';
 
 export const MyNotesPage: React.FC = () => {
@@ -120,7 +120,7 @@ export const MyNotesPage: React.FC = () => {
           <button
             type="button"
             onClick={handleNewNote}
-            className="h-10 px-4 rounded-xl bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-body-compact text-body-compact font-semibold flex items-center gap-1.5 shadow-md hover:brightness-110 active:translate-y-px transition-all cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-gradient-to-b from-primary-container to-accent-blue-end text-white font-body-compact text-body-compact font-semibold flex items-center gap-1.5 shadow-sm hover:brightness-110 active:translate-y-px transition-all cursor-pointer"
           >
             <MaterialIcon name="add" className="text-[18px]" />
             <span>New Course Note</span>
@@ -149,10 +149,10 @@ export const MyNotesPage: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveNoteId(item.id)}
-                  className={`w-full text-left p-space-md rounded-2xl transition-all cursor-pointer group ${
+                  className={`w-full text-left p-space-md rounded-2xl transition-all cursor-pointer group border ${
                     isSelected
-                      ? 'bg-bg-elevated shadow-md border border-border-strong'
-                      : 'bg-bg-surface hover:bg-bg-hover shadow-sm'
+                      ? 'bg-bg-hover shadow-sm border-primary/40'
+                      : 'bg-bg-surface border-border-subtle hover:bg-bg-elevated shadow-sm'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-2">
@@ -199,9 +199,9 @@ export const MyNotesPage: React.FC = () => {
         {/* Right Markdown Editor */}
         {activeNote && (
           <div className="w-full lg:w-[62%] relative">
-            <div className="absolute -inset-4 bg-gradient-to-br from-primary-container/10 via-tertiary-container/5 to-transparent rounded-3xl blur-2xl pointer-events-none" />
-            <div className="relative rounded-2xl bg-bg-surface shadow-xl overflow-hidden flex flex-col">
-              <div className="px-space-lg py-space-md bg-bg-elevated/80 flex flex-wrap items-center justify-between gap-space-sm">
+            <div className="hidden dark:block absolute -inset-4 bg-gradient-to-br from-primary-container/10 via-tertiary-container/5 to-transparent rounded-3xl blur-2xl pointer-events-none" />
+            <div className="relative rounded-2xl bg-bg-surface border border-border-subtle shadow-sm overflow-hidden flex flex-col">
+              <div className="px-space-lg py-space-md bg-bg-elevated/60 border-b border-border-subtle flex flex-wrap items-center justify-between gap-space-sm">
                 <div className="flex flex-col gap-1 min-w-0 flex-1">
                   <div className="flex items-center gap-2 text-text-secondary font-label-meta text-label-meta">
                     <span>{activeNote.course}</span>
@@ -211,7 +211,8 @@ export const MyNotesPage: React.FC = () => {
                   <input
                     value={activeNote.title}
                     onChange={(e) => updateNote(activeNote.id, { title: e.target.value })}
-                    className="bg-transparent font-headline-md text-headline-md text-text-primary focus:outline-none truncate"
+                    placeholder="Note title..."
+                    className="w-full rounded-lg px-2.5 py-1.5 bg-[rgb(var(--input))] font-headline-md text-headline-md text-[rgb(var(--input-foreground))] border border-transparent hover:border-[rgb(var(--border))] focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div className="flex items-center gap-space-sm flex-shrink-0">
@@ -230,7 +231,7 @@ export const MyNotesPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="px-space-lg py-2.5 bg-surface-container-low flex items-center justify-between gap-2">
+              <div className="px-space-lg py-2.5 bg-bg-surface border-b border-border-subtle flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1">
                   {['format_bold', 'format_italic', 'code', 'format_list_bulleted'].map((ic) => (
                     <button
@@ -269,8 +270,8 @@ export const MyNotesPage: React.FC = () => {
               </div>
 
               <div className="p-space-lg flex flex-col gap-space-md">
-                <textarea
-                  rows={5}
+                <AutoResizeTextarea
+                  minRows={8}
                   value={activeNote.bodyParagraphs.join('\n\n')}
                   onChange={(e) =>
                     updateNote(activeNote.id, {
@@ -278,7 +279,8 @@ export const MyNotesPage: React.FC = () => {
                       summary: e.target.value.slice(0, 120),
                     })
                   }
-                  className="w-full bg-transparent font-body-default text-body-default text-on-surface focus:outline-none leading-relaxed resize-y"
+                  placeholder="Write detailed engineering notes, explanations, or observations..."
+                  className="font-body-default text-[15px] leading-relaxed"
                 />
 
                 {activeNote.bullets.length > 0 && (
@@ -290,7 +292,7 @@ export const MyNotesPage: React.FC = () => {
                 )}
 
                 {activeNote.codeSnippet && (
-                  <div className="rounded-xl bg-surface-container-lowest p-space-md shadow-inner overflow-x-auto">
+                  <div className="rounded-xl bg-bg-surface border border-border-subtle p-space-md overflow-x-auto">
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-label-caps text-label-caps text-text-muted uppercase">
                         {activeNote.codeLang || 'Code Snippet'}
@@ -304,7 +306,7 @@ export const MyNotesPage: React.FC = () => {
                         <span>{copied ? 'Copied!' : 'Copy'}</span>
                       </button>
                     </div>
-                    <pre className="font-mono text-label-regular leading-relaxed text-on-surface whitespace-pre-wrap">
+                    <pre className="font-mono text-label-regular leading-relaxed text-text-primary whitespace-pre-wrap">
                       <code>{activeNote.codeSnippet}</code>
                     </pre>
                   </div>

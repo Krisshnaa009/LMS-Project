@@ -32,7 +32,7 @@ export const TopPlaylistsPage: React.FC = () => {
     <div className="max-w-[1440px] w-full mx-auto px-space-lg py-space-xl flex flex-col gap-space-xl">
       {/* Header */}
       <section className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
-        <div className="absolute -top-12 -left-12 w-72 h-72 rounded-full bg-primary-container/10 blur-3xl pointer-events-none" />
+        <div className="hidden dark:block absolute -top-12 -left-12 w-72 h-72 rounded-full bg-primary-container/10 blur-3xl pointer-events-none" />
         <div className="relative flex flex-col gap-space-sm max-w-2xl">
           <div className="flex items-center gap-space-sm">
             <span className="px-2.5 py-1 rounded-full bg-bg-elevated text-secondary font-label-caps text-label-caps uppercase">
@@ -52,7 +52,7 @@ export const TopPlaylistsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="relative flex items-center gap-space-lg bg-bg-surface rounded-xl px-space-lg py-space-md shadow-md">
+        <div className="relative flex items-center gap-space-lg bg-bg-surface border border-border-subtle rounded-xl px-space-lg py-space-md shadow-sm">
           <div className="flex flex-col">
             <span className="font-label-caps text-label-caps text-text-muted uppercase">
               Vetted Hours
@@ -80,7 +80,7 @@ export const TopPlaylistsPage: React.FC = () => {
       </section>
 
       {/* Filter Bar */}
-      <section className="bg-bg-surface rounded-xl p-space-md shadow-md flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+      <section className="bg-bg-surface border border-border-subtle rounded-xl p-space-md shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
         <div className="flex items-center gap-space-xs flex-wrap">
           {DOMAINS.map((dom) => {
             const active = activeDomain === dom;
@@ -91,7 +91,7 @@ export const TopPlaylistsPage: React.FC = () => {
                 onClick={() => setActiveDomain(dom)}
                 className={`px-3.5 py-1.5 rounded-lg font-body-compact text-body-compact font-medium transition-colors ${
                   active
-                    ? 'bg-primary-container text-text-primary'
+                    ? 'bg-primary-container text-white'
                     : 'bg-bg-elevated text-text-secondary hover:bg-bg-hover hover:text-text-primary'
                 }`}
               >
@@ -102,9 +102,10 @@ export const TopPlaylistsPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-space-sm">
-          <div className="relative flex items-center bg-bg-app rounded-lg px-3 py-1.5">
+          <div className="relative flex items-center bg-[rgb(var(--input))] border border-border-subtle rounded-lg px-3 py-1.5">
             <MaterialIcon name="signal_cellular_alt" className="text-[16px] text-text-muted mr-2" />
             <select
+              data-inline-input="true"
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value)}
               className="bg-transparent text-text-primary font-body-compact text-body-compact focus:outline-none cursor-pointer pr-2"
@@ -124,9 +125,10 @@ export const TopPlaylistsPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="relative flex items-center bg-bg-app rounded-lg px-3 py-1.5">
+          <div className="relative flex items-center bg-[rgb(var(--input))] border border-border-subtle rounded-lg px-3 py-1.5">
             <MaterialIcon name="schedule" className="text-[16px] text-text-muted mr-2" />
             <select
+              data-inline-input="true"
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
               className="bg-transparent text-text-primary font-body-compact text-body-compact focus:outline-none cursor-pointer pr-2"
@@ -146,9 +148,10 @@ export const TopPlaylistsPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="relative flex items-center bg-bg-app rounded-lg px-3 py-1.5">
+          <div className="relative flex items-center bg-[rgb(var(--input))] border border-border-subtle rounded-lg px-3 py-1.5">
             <MaterialIcon name="translate" className="text-[16px] text-text-muted mr-2" />
             <select
+              data-inline-input="true"
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
               className="bg-transparent text-text-primary font-body-compact text-body-compact focus:outline-none cursor-pointer pr-2"
@@ -177,30 +180,30 @@ export const TopPlaylistsPage: React.FC = () => {
             return (
               <article
                 key={pl.id}
-                className="group bg-bg-surface rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-200 flex flex-col"
+                className="group bg-bg-surface border border-border-subtle rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 flex flex-col"
               >
-                <div className="relative aspect-video w-full overflow-hidden bg-bg-app">
+                <div className="relative aspect-video w-full overflow-hidden bg-bg-elevated">
                   <SafeImage
                     alt={`${pl.title} thumbnail`}
                     className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
                     src={pl.thumbnail}
                     fallbackLabel={pl.instructor}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-bg-app/90 via-bg-app/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-white/85 via-white/15 to-transparent dark:from-bg-app/90 dark:via-bg-app/20" />
                   <div className="absolute top-3 left-3 flex items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-lg bg-bg-app/90 backdrop-blur-md text-text-primary font-headline-sm text-label-meta font-bold">
+                    <span className="px-2.5 py-1 rounded-lg bg-white/95 dark:bg-bg-app/90 backdrop-blur-md text-text-primary font-headline-sm text-label-meta font-bold shadow-sm">
                       #{pl.rank}
                     </span>
                     {pl.badge && (
                       <span
-                        className={`px-2.5 py-1 rounded-full backdrop-blur-md font-label-caps text-label-caps ${
+                        className={`px-2.5 py-1 rounded-full backdrop-blur-md font-label-caps text-label-caps bg-white/95 dark:bg-[#171717]/90 shadow-sm ${
                           pl.badge.variant === 'tertiary'
-                            ? 'bg-tertiary-container/20 text-tertiary'
+                            ? 'text-tertiary dark:bg-tertiary-container/20'
                             : pl.badge.variant === 'success'
-                            ? 'bg-status-success/20 text-status-success'
+                            ? 'text-status-success dark:bg-status-success/20'
                             : pl.badge.variant === 'secondary'
-                            ? 'bg-secondary/20 text-secondary'
-                            : 'bg-primary-container/20 text-primary'
+                            ? 'text-secondary dark:bg-secondary/20'
+                            : 'text-primary dark:bg-primary-container/20'
                         }`}
                       >
                         {pl.badge.label}
@@ -208,7 +211,7 @@ export const TopPlaylistsPage: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-bg-app/90 backdrop-blur-md flex items-center gap-1">
+                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 dark:bg-bg-app/90 backdrop-blur-md flex items-center gap-1 shadow-sm">
                     <MaterialIcon name="verified" filled className="text-[14px] text-secondary" />
                     <span className="font-label-caps text-label-caps text-secondary">
                       {pl.qualityScore}/100
@@ -216,11 +219,11 @@ export const TopPlaylistsPage: React.FC = () => {
                   </div>
 
                   <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-text-primary font-label-meta text-label-meta">
-                    <span className="flex items-center gap-1 bg-bg-app/80 backdrop-blur-sm px-2 py-0.5 rounded">
+                    <span className="flex items-center gap-1 bg-white/95 dark:bg-bg-app/80 backdrop-blur-sm px-2 py-0.5 rounded shadow-sm">
                       <MaterialIcon name="play_circle" className="text-[14px] text-primary" />
                       {pl.videosCount} videos
                     </span>
-                    <span className="bg-bg-app/80 backdrop-blur-sm px-2 py-0.5 rounded">
+                    <span className="bg-white/95 dark:bg-bg-app/80 backdrop-blur-sm px-2 py-0.5 rounded shadow-sm">
                       {pl.durationLabel}
                     </span>
                   </div>
@@ -256,7 +259,7 @@ export const TopPlaylistsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate('/my-learning')}
-                      className="flex-1 h-10 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-body-compact text-body-compact font-semibold flex items-center justify-center gap-1.5 hover:opacity-95 transition-opacity"
+                      className="flex-1 h-10 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-white font-body-compact text-body-compact font-semibold flex items-center justify-center gap-1.5 hover:opacity-95 transition-opacity"
                     >
                       <span>Start Learning</span>
                       <MaterialIcon name="arrow_forward" className="text-[18px]" />
@@ -286,7 +289,7 @@ export const TopPlaylistsPage: React.FC = () => {
                       }
                       className={`h-10 px-3 rounded-lg font-label-meta text-label-meta flex items-center gap-1 transition-colors ${
                         compared
-                          ? 'bg-primary-container text-text-primary'
+                          ? 'bg-primary-container text-white'
                           : 'bg-bg-elevated text-text-secondary hover:bg-bg-hover hover:text-text-primary'
                       }`}
                     >
@@ -343,7 +346,7 @@ export const TopPlaylistsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setCompareModalOpen(true)}
-              className="px-4 py-2 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-body-compact text-body-compact font-semibold hover:opacity-95 transition-opacity"
+              className="px-4 py-2 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-white font-body-compact text-body-compact font-semibold hover:opacity-95 transition-opacity"
             >
               Compare Now
             </button>

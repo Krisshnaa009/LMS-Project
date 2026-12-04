@@ -1,5 +1,65 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLMS } from '../context/LMSContext';
+
+interface AutoResizeTextareaProps
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  minRows?: number;
+  maxHeight?: number;
+}
+
+/**
+ * Theme-aware textarea that automatically expands vertically to fit written content
+ * without cutting off lines or introducing horizontal scrolling.
+ */
+export const AutoResizeTextarea: React.FC<AutoResizeTextareaProps> = ({
+  value,
+  onChange,
+  minRows = 4,
+  maxHeight,
+  className = '',
+  style,
+  ...rest
+}) => {
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  const syncHeight = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    const nextHeight = el.scrollHeight;
+    if (maxHeight && nextHeight > maxHeight) {
+      el.style.height = `${maxHeight}px`;
+      el.style.overflowY = 'auto';
+    } else {
+      el.style.height = `${nextHeight}px`;
+      el.style.overflowY = 'hidden';
+    }
+  };
+
+  useEffect(() => {
+    syncHeight();
+  }, [value, maxHeight]);
+
+  useEffect(() => {
+    window.addEventListener('resize', syncHeight);
+    return () => window.removeEventListener('resize', syncHeight);
+  }, []);
+
+  return (
+    <textarea
+      ref={ref}
+      rows={minRows}
+      value={value}
+      onChange={(e) => {
+        onChange?.(e);
+        syncHeight();
+      }}
+      className={`w-full rounded-xl px-3.5 py-3 text-sm leading-relaxed resize-none whitespace-pre-wrap break-words bg-[rgb(var(--input))] text-[rgb(var(--input-foreground))] border border-[rgb(var(--border))] placeholder:text-[rgb(var(--placeholder))] caret-[rgb(var(--input-foreground))] focus:outline-none focus:border-primary transition-colors ${className}`}
+      style={style}
+      {...rest}
+    />
+  );
+};
 
 interface IconProps {
   name: string;
@@ -136,7 +196,7 @@ export const CompareModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setCompareModalOpen(false)}
-            className="px-5 py-2 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-body-compact text-body-compact font-semibold"
+            className="px-5 py-2 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-white font-body-compact text-body-compact font-semibold"
           >
             Done
           </button>

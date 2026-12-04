@@ -74,28 +74,28 @@ export const LearningHistoryPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-space-md">
-          <div className="bg-bg-surface rounded-xl p-space-md shadow-md flex flex-col justify-between gap-space-xs">
+          <div className="bg-bg-surface border border-border-subtle rounded-xl p-space-md shadow-sm flex flex-col justify-between gap-space-xs">
             <span className="font-label-caps text-label-caps text-text-muted uppercase">THIS WEEK</span>
             <div className="flex items-baseline gap-space-xs">
               <span className="font-stat-metric text-stat-metric text-text-primary">14.5h</span>
               <span className="font-label-meta text-label-meta text-status-success">+18%</span>
             </div>
           </div>
-          <div className="bg-bg-surface rounded-xl p-space-md shadow-md flex flex-col justify-between gap-space-xs">
+          <div className="bg-bg-surface border border-border-subtle rounded-xl p-space-md shadow-sm flex flex-col justify-between gap-space-xs">
             <span className="font-label-caps text-label-caps text-text-muted uppercase">COMPLETED</span>
             <div className="flex items-baseline gap-space-xs">
               <span className="font-stat-metric text-stat-metric text-text-primary">23</span>
               <span className="font-label-meta text-label-meta text-text-secondary">lessons</span>
             </div>
           </div>
-          <div className="bg-bg-surface rounded-xl p-space-md shadow-md flex flex-col justify-between gap-space-xs">
+          <div className="bg-bg-surface border border-border-subtle rounded-xl p-space-md shadow-sm flex flex-col justify-between gap-space-xs">
             <span className="font-label-caps text-label-caps text-text-muted uppercase">NOTES TAKEN</span>
             <div className="flex items-baseline gap-space-xs">
               <span className="font-stat-metric text-stat-metric text-text-primary">11</span>
               <span className="font-label-meta text-label-meta text-tertiary">entries</span>
             </div>
           </div>
-          <div className="bg-bg-surface rounded-xl p-space-md shadow-md flex flex-col justify-between gap-space-xs">
+          <div className="bg-bg-surface border border-border-subtle rounded-xl p-space-md shadow-sm flex flex-col justify-between gap-space-xs">
             <span className="font-label-caps text-label-caps text-text-muted uppercase">WEEKLY PACE</span>
             <div className="flex items-center gap-space-sm pt-1">
               <svg className="w-24 h-7 text-secondary" fill="none" viewBox="0 0 96 28">
@@ -113,7 +113,7 @@ export const LearningHistoryPage: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="bg-bg-surface rounded-xl p-space-md shadow-md flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-space-md">
+      <div className="bg-bg-surface border border-border-subtle rounded-xl p-space-md shadow-sm flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-space-md">
         <div className="flex flex-wrap items-center gap-space-xs">
           {(
             [
@@ -203,7 +203,7 @@ export const LearningHistoryPage: React.FC = () => {
                 return (
                   <div
                     key={item.id}
-                    className="group bg-bg-surface hover:bg-bg-elevated rounded-xl p-space-md shadow-sm transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md"
+                    className="group bg-bg-surface border border-border-subtle hover:bg-bg-elevated rounded-xl p-space-md shadow-sm transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md"
                   >
                     <div className="flex items-start md:items-center gap-space-md min-w-0">
                       <div
@@ -244,7 +244,7 @@ export const LearningHistoryPage: React.FC = () => {
                         }
                         className={
                           isPrimaryResume
-                            ? 'px-space-md py-space-sm rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-body-compact text-body-compact font-semibold shadow-sm hover:opacity-95 transition-opacity flex items-center gap-1.5'
+                            ? 'px-space-md py-space-sm rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-white font-body-compact text-body-compact font-semibold shadow-sm hover:opacity-95 transition-opacity flex items-center gap-1.5'
                             : 'px-space-md py-space-sm rounded-lg bg-bg-elevated group-hover:bg-bg-hover text-text-primary font-body-compact text-body-compact font-medium transition-colors flex items-center gap-1.5'
                         }
                       >

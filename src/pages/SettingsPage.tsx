@@ -3,7 +3,7 @@ import { MaterialIcon } from '../components/MediaElements';
 import { useLMS } from '../context/LMSContext';
 
 export const SettingsPage: React.FC = () => {
-  const { user, updateUser, showToast } = useLMS();
+  const { user, updateUser, showToast, darkMode, setDarkMode } = useLMS();
   const [activeNav, setActiveNav] = useState<'general' | 'goals' | 'notifications' | 'appearance' | 'security'>('goals');
   const [selectedPreset, setSelectedPreset] = useState<'30' | '60' | '120' | 'custom'>(() => {
     if (user.dailyGoalMinutes === 30) return '30';
@@ -38,12 +38,13 @@ export const SettingsPage: React.FC = () => {
     setSelectedPreset('60');
     setCustomMinutes(60);
     setLanguage('en');
-    setTheme('command-dark');
+    setTheme('system-sync');
+    setDarkMode(false);
     setNotifications({ dailyReminder: true, completionAlerts: true, weeklyDigest: false });
     updateUser({
       dailyGoalMinutes: 60,
       language: 'en',
-      theme: 'command-dark',
+      theme: 'system-sync',
       notifications: { dailyReminder: true, completionAlerts: true, weeklyDigest: false },
     });
     showToast('Settings reset to defaults', 'info');
@@ -77,7 +78,7 @@ export const SettingsPage: React.FC = () => {
 
       {/* Two-Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
-        <aside className="lg:col-span-3 flex flex-col gap-space-xs bg-bg-surface rounded-xl p-space-sm shadow-md lg:sticky lg:top-[96px]">
+        <aside className="lg:col-span-3 flex flex-col gap-space-xs bg-bg-surface border border-border-subtle rounded-xl p-space-sm shadow-sm lg:sticky lg:top-[96px]">
           <div className="px-space-md py-space-sm">
             <span className="font-label-caps text-label-caps text-text-muted uppercase">
               Categories
@@ -135,8 +136,8 @@ export const SettingsPage: React.FC = () => {
         {/* Right Panel */}
         <div className="lg:col-span-9 flex flex-col gap-space-xl">
           {/* Learning Goals & Preferences */}
-          <section className="relative overflow-hidden bg-bg-surface rounded-xl p-space-lg md:p-space-xl shadow-md">
-            <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-primary-container/10 blur-3xl" />
+          <section className="relative overflow-hidden bg-bg-surface border border-border-subtle rounded-xl p-space-lg md:p-space-xl shadow-sm">
+            <div className="hidden dark:block pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-primary-container/10 blur-3xl" />
             <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pb-space-lg">
               <div>
                 <span className="font-label-caps text-label-caps text-primary uppercase">
@@ -204,27 +205,27 @@ export const SettingsPage: React.FC = () => {
                       key={preset.id}
                       type="button"
                       onClick={() => setSelectedPreset(preset.id)}
-                      className={`flex flex-col items-start p-space-md rounded-xl transition-all text-left ${
+                      className={`flex flex-col items-start p-space-md rounded-xl transition-all text-left border ${
                         active
-                          ? 'bg-primary-container text-on-primary shadow-md'
-                          : 'bg-bg-elevated text-text-secondary hover:bg-bg-hover hover:text-text-primary'
+                          ? 'bg-primary-container border-primary-container text-white shadow-md'
+                          : 'bg-bg-elevated border-border-subtle text-text-secondary hover:bg-bg-hover hover:text-text-primary'
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
                         <span
                           className={`font-stat-metric text-headline-md ${
-                            active ? '' : 'text-text-primary'
+                            active ? 'text-white' : 'text-text-primary'
                           }`}
                         >
                           {preset.title}
                         </span>
                         {active && (
-                          <MaterialIcon name="check_circle" filled className="text-[18px]" />
+                          <MaterialIcon name="check_circle" filled className="text-[18px] text-white" />
                         )}
                       </div>
                       <span
                         className={`font-label-meta text-label-meta mt-1 ${
-                          active ? 'text-on-primary/80' : 'text-text-muted'
+                          active ? 'text-white/85' : 'text-text-muted'
                         }`}
                       >
                         {preset.sub}
@@ -284,7 +285,7 @@ export const SettingsPage: React.FC = () => {
           </section>
 
           {/* Notification Toggles */}
-          <section className="bg-bg-surface rounded-xl p-space-lg md:p-space-xl shadow-md">
+          <section className="bg-bg-surface border border-border-subtle rounded-xl p-space-lg md:p-space-xl shadow-sm">
             <div className="mb-space-lg">
               <span className="font-label-caps text-label-caps text-secondary uppercase">
                 02 / Alerts &amp; Digests
@@ -327,7 +328,7 @@ export const SettingsPage: React.FC = () => {
                 return (
                   <div
                     key={item.key}
-                    className="flex items-center justify-between gap-space-md p-space-md rounded-xl bg-bg-elevated"
+                    className="flex items-center justify-between gap-space-md p-space-md rounded-xl bg-bg-elevated border border-border-subtle"
                   >
                     <div className="flex items-start gap-space-md min-w-0">
                       <div className={`p-space-sm rounded-lg bg-bg-surface flex-shrink-0 ${item.iconCls}`}>
@@ -355,7 +356,7 @@ export const SettingsPage: React.FC = () => {
                     >
                       <span
                         className={`pointer-events-none inline-block h-5 w-5 transform rounded-full shadow-sm transition duration-200 mt-0.5 ml-0.5 ${
-                          checked ? 'translate-x-5 bg-text-primary' : 'translate-x-0 bg-text-secondary'
+                          checked ? 'translate-x-5 bg-white' : 'translate-x-0 bg-white dark:bg-text-secondary'
                         }`}
                       />
                     </button>
@@ -366,7 +367,7 @@ export const SettingsPage: React.FC = () => {
           </section>
 
           {/* Theme Selector */}
-          <section className="bg-bg-surface rounded-xl p-space-lg md:p-space-xl shadow-md">
+          <section className="bg-bg-surface border border-border-subtle rounded-xl p-space-lg md:p-space-xl shadow-sm">
             <div className="mb-space-lg">
               <span className="font-label-caps text-label-caps text-tertiary uppercase">
                 03 / Interface
@@ -375,52 +376,49 @@ export const SettingsPage: React.FC = () => {
                 Theme
               </h2>
               <p className="font-body-compact text-body-compact text-text-secondary mt-space-xs">
-                Select the surface contrast profile optimized for your environment.
+                Switch the entire website between Clean White Mode and Dark Mode.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
               {(
                 [
                   {
-                    id: 'command-dark',
-                    title: 'Developer Command Dark',
-                    sub: 'Active',
-                    canvasCls: 'bg-bg-app',
-                    dotCls: 'bg-primary-container',
-                    sideCls: 'bg-bg-surface',
-                    cardCls: 'bg-bg-elevated',
+                    id: 'white',
+                    isDark: false,
+                    title: 'Clean White Mode',
+                    sub: 'Pure white cards & black text',
+                    canvasCls: 'bg-[#FFFFFF] border border-[#E5E7EB]',
+                    dotCls: 'bg-[#0B63CE]',
+                    sideCls: 'bg-[#FFFFFF] border border-[#E5E7EB]',
+                    cardCls: 'bg-[#FFFFFF] border border-[#E5E7EB]',
                   },
                   {
-                    id: 'obsidian-focus',
-                    title: 'Obsidian Focus',
-                    sub: 'Ultra-low glare',
-                    canvasCls: 'bg-surface-container-lowest',
-                    dotCls: 'bg-tertiary',
-                    sideCls: 'bg-surface-container-low',
-                    cardCls: 'bg-surface-container',
-                  },
-                  {
-                    id: 'system-sync',
-                    title: 'System Sync',
-                    sub: 'Follow OS preference',
-                    canvasCls: 'bg-surface-container',
-                    dotCls: 'bg-secondary',
-                    sideCls: 'bg-bg-sidebar',
-                    cardCls: 'bg-bg-hover',
+                    id: 'dark',
+                    isDark: true,
+                    title: 'Dark Mode',
+                    sub: 'Dark background (#0F0F0F) & white text',
+                    canvasCls: 'bg-[#0F0F0F] border border-[#333333]',
+                    dotCls: 'bg-[#60A5FA]',
+                    sideCls: 'bg-[#121212] border border-[#333333]',
+                    cardCls: 'bg-[#171717] border border-[#333333]',
                   },
                 ] as const
               ).map((t) => {
-                const active = theme === t.id;
+                const active = darkMode === t.isDark;
                 return (
                   <button
                     key={t.id}
                     type="button"
-                    onClick={() => setTheme(t.id)}
-                    className={`flex flex-col p-space-md rounded-xl text-left transition-all ${
+                    onClick={() => {
+                      setDarkMode(t.isDark);
+                      setTheme(t.isDark ? 'command-dark' : 'system-sync');
+                      showToast(t.isDark ? 'Switched to Dark Mode' : 'Switched to White Mode', 'info');
+                    }}
+                    className={`flex flex-col p-space-md rounded-xl text-left transition-all border ${
                       active
-                        ? 'bg-bg-elevated shadow-md border border-primary-container/50'
-                        : 'bg-bg-elevated/60 hover:bg-bg-elevated'
+                        ? 'bg-bg-hover border-primary shadow-sm'
+                        : 'bg-bg-surface border-border-subtle hover:bg-bg-elevated'
                     }`}
                   >
                     <div
@@ -428,7 +426,7 @@ export const SettingsPage: React.FC = () => {
                     >
                       <div className="flex items-center gap-1.5">
                         <span className={`w-2 h-2 rounded-full ${t.dotCls}`} />
-                        <span className="w-10 h-1.5 rounded-full bg-bg-hover" />
+                        <span className="w-10 h-1.5 rounded-full bg-slate-300/60" />
                       </div>
                       <div className="flex items-center gap-2">
                         <span className={`w-8 h-6 rounded ${t.sideCls}`} />
@@ -453,7 +451,7 @@ export const SettingsPage: React.FC = () => {
                     </div>
                     <span
                       className={`font-label-meta text-label-meta mt-1 ${
-                        active ? 'text-secondary' : 'text-text-muted'
+                        active ? 'text-primary' : 'text-text-muted'
                       }`}
                     >
                       {active ? 'Active' : t.sub}
@@ -465,7 +463,7 @@ export const SettingsPage: React.FC = () => {
           </section>
 
           {/* Action Bar */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-space-md bg-bg-surface rounded-xl p-space-lg shadow-md">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-space-md bg-bg-surface border border-border-subtle rounded-xl p-space-lg shadow-sm">
             <p
               className={`font-body-compact text-body-compact ${
                 savedBanner ? 'text-status-success' : 'text-text-secondary'
@@ -486,7 +484,7 @@ export const SettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSave}
-                className="px-space-xl py-2.5 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-text-primary font-body-compact text-body-compact font-semibold shadow-md hover:opacity-95 active:translate-y-px transition-all flex items-center gap-space-xs"
+                className="px-space-xl py-2.5 rounded-lg bg-gradient-to-b from-primary-container to-accent-blue-end text-white font-body-compact text-body-compact font-semibold shadow-sm hover:opacity-95 active:translate-y-px transition-all flex items-center gap-space-xs"
               >
                 <MaterialIcon name="save" className="text-[18px]" />
                 <span>Save Changes</span>
@@ -495,7 +493,7 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           {/* Danger Zone */}
-          <section className="bg-surface-container-low rounded-xl p-space-lg md:p-space-xl shadow-sm">
+          <section className="bg-surface-container-low border border-border-subtle rounded-xl p-space-lg md:p-space-xl shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
               <div>
                 <div className="flex items-center gap-space-xs text-status-error mb-space-xs">
@@ -513,7 +511,7 @@ export const SettingsPage: React.FC = () => {
                 onClick={() =>
                   showToast('Account deletion requires email confirmation (disabled in demo)', 'warning')
                 }
-                className="flex-shrink-0 px-space-lg py-2.5 rounded-lg bg-error-container/40 hover:bg-error-container/70 text-error font-body-compact text-body-compact font-medium transition-colors"
+                className="flex-shrink-0 px-space-lg py-2.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-200 dark:bg-red-950/40 dark:hover:bg-red-950/70 dark:text-red-400 dark:border-red-900/50 font-body-compact text-body-compact font-medium transition-colors"
               >
                 Delete Account
               </button>
